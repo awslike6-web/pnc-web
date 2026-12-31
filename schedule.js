@@ -12,8 +12,8 @@ const SCHEDULE_DATA = {
   ace: [
     { 
       dayName: "월요일 (Mon)", 
-      themeTitle: "영웅 집결", 
-      themeConsume: "고급 모집 스크롤, 영웅 조각 합성, 영웅 레벨업", 
+      themeTitle: "영웅 업그레이드·모집", 
+      themeConsume: "영웅 업그레이드, 인연 꽃 선물, 영웅 모집 아이템 획득", 
       events: [
         { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -22,8 +22,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "화요일 (Tue)", 
-      themeTitle: "성지 발전 (건설/연구)", 
-      themeConsume: "건설 가속, 연구 가속, 자원 소모", 
+      themeTitle: "건설·연구 전투력", 
+      themeConsume: "건물·연구 전투력 상승(가속 사용은 해당 없음), C30 이상은 별자리·영광의 비적 추가(운명의 무장: 별도 이벤트, 노리스 주간 카드 지급)", 
       events: [
         { timeUTC: "-", name: "연맹 시련 2일차 (3회 트라이)", desc: "매주 월~수 진행 · 매일 3회 도전 기회 소진 필수", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -33,8 +33,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "수요일 (Wed)", 
-      themeTitle: "스태미나 & 자원 채집", 
-      themeConsume: "AP/스태미나 포션 소모, 필드 몬스터 사냥, 맵 자원지 채집", 
+      themeTitle: "채집·에너지 소비", 
+      themeConsume: "자원 채집, 사파이어 채집, 체력(초록)·행동력(파란) 에너지 소비", 
       events: [
         { timeUTC: "-", name: "연맹 시련 3일차 (오늘 마감!)", desc: "월~수 연맹 시련 마지막 날 · 남은 3회 트라이 완료 필수", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -43,8 +43,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "목요일 (Thu)", 
-      themeTitle: "병력 훈련 (군비 확충)", 
-      themeConsume: "훈련 가속, 병력 모집, 병사 티어 승급", 
+      themeTitle: "병사 훈련·드래곤 결정석·성석", 
+      themeConsume: "병사 훈련, 드래곤 결정석, 성석(보라색 돌)", 
       events: [
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
         { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"},
@@ -53,8 +53,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "금요일 (Fri)", 
-      themeTitle: "드래곤 & 장비 강화 (완벽 대비)", 
-      themeConsume: "드래곤 스톤, 장비 제련/강화 문장, 종합 가속권", 
+      themeTitle: "드래곤 언어 보석·영광의 인장", 
+      themeConsume: "드래곤 언어 보석(드래곤 캐슬), 영광의 인장(노란색 용 인형)", 
       events: [
         { timeUTC: "12:00", name: "파멸의 전장 (OW)", desc: "100% 안전 전장 맞대결! 약 4만 점 목표", type: "ow"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -63,8 +63,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "토요일 (Sat)", 
-      themeTitle: "정수 & 수정 획득 (에이스 결전)", 
-      themeConsume: "정수 획득, 수정 파밍, 킬 점수 달성", 
+      themeTitle: "4가지 돌", 
+      themeConsume: "재능(빨간 돌), 룬(초록 돌·노란 돌), 토템(파란 돌), 성석(보라색 돌)", 
       events: [
         { timeUTC: "12:00", name: "왕들의 전쟁 개시 (CoL)", desc: "T1 텐트 채우기 & 성당 무료 부활, 숲속 성채 이전", type: "ow"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
@@ -72,8 +72,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "일요일 (Sun)", 
-      themeTitle: "다음 주 논에이스 준비 (비축 모드)", 
-      themeConsume: "가속권 및 고급 모집 스크롤 아끼기 (비축)", 
+      themeTitle: "연구·건축·훈련 가속", 
+      themeConsume: "연구·건축·훈련 가속, C30 이상은 별자리·영광의 비적 추가", 
       events: [
         { timeUTC: "10:00", name: "CoL 왕좌 쟁탈 종료", desc: "19:00 KST 전쟁 종료 및 보상 결산", type: "ow"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
