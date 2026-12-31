@@ -1,0 +1,235 @@
+// PnC 시간표 데이터와 날짜 계산 (화면과 무관한 부분만). 시각은 모두 UTC, 하루는 서버 리셋(00:00 UTC = 09:00 KST)에 시작한다.
+const HOUR = 3600000, DAY = 24 * HOUR, WEEK = 7 * DAY;
+const ANCHOR = Date.parse("2026-08-24T00:00:00Z"); // 월요일 = 논에이스 주간
+const DRAGON_ANCHOR = Date.parse("2026-09-18T00:00:00Z"); // 1일차
+
+// 연맹 대결·총동원 주기 (2026-12-31 확인). 봇 pnc-bot/main.py 와 같은 값을 쓴다.
+// 총동원은 3주인지 4주인지 확정 전이라, 확인된 주가 아니면 '예상'으로 표시한다.
+const DUEL = { anchor: Date.parse("2026-09-14T00:00:00Z"), every: 2 };
+const SHOWDOWN = { anchor: Date.parse("2026-09-21T00:00:00Z"), every: 4, confirmed: ["2026-09-21", "2026-12-14"] };
+
+const SCHEDULE_DATA = {
+  ace: [
+    { 
+      dayName: "월요일 (Mon)", 
+      themeTitle: "영웅 집결", 
+      themeConsume: "고급 모집 스크롤, 영웅 조각 합성, 영웅 레벨업", 
+      events: [
+        { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"}
+      ]
+    },
+    { 
+      dayName: "화요일 (Tue)", 
+      themeTitle: "성지 발전 (건설/연구)", 
+      themeConsume: "건설 가속, 연구 가속, 자원 소모", 
+      events: [
+        { timeUTC: "-", name: "연맹 시련 2일차 (3회 트라이)", desc: "매주 월~수 진행 · 매일 3회 도전 기회 소진 필수", type: "gate"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"},
+        { timeUTC: "13:20", name: "언데드 침략 (Undead)", desc: "연맹 성채 방어 & 병력 지원", type: "defence"}
+      ]
+    },
+    { 
+      dayName: "수요일 (Wed)", 
+      themeTitle: "스태미나 & 자원 채집", 
+      themeConsume: "AP/스태미나 포션 소모, 필드 몬스터 사냥, 맵 자원지 채집", 
+      events: [
+        { timeUTC: "-", name: "연맹 시련 3일차 (오늘 마감!)", desc: "월~수 연맹 시련 마지막 날 · 남은 3회 트라이 완료 필수", type: "gate"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "-", name: "22시 연맹 이벤트 없음", desc: "개인 자원 채집 및 정비 휴식", type: "rest"}
+      ]
+    },
+    { 
+      dayName: "목요일 (Thu)", 
+      themeTitle: "병력 훈련 (군비 확충)", 
+      themeConsume: "훈련 가속, 병력 모집, 병사 티어 승급", 
+      events: [
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"},
+        { timeUTC: "13:20", name: "언데드 침략 (Undead)", desc: "연맹 성채 방어 & 병력 지원", type: "defence"}
+      ]
+    },
+    { 
+      dayName: "금요일 (Fri)", 
+      themeTitle: "드래곤 & 장비 강화 (완벽 대비)", 
+      themeConsume: "드래곤 스톤, 장비 제련/강화 문장, 종합 가속권", 
+      events: [
+        { timeUTC: "12:00", name: "파멸의 전장 (OW)", desc: "100% 안전 전장 맞대결! 약 4만 점 목표", type: "ow"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"}
+      ]
+    },
+    { 
+      dayName: "토요일 (Sat)", 
+      themeTitle: "정수 & 수정 획득 (에이스 결전)", 
+      themeConsume: "정수 획득, 수정 파밍, 킬 점수 달성", 
+      events: [
+        { timeUTC: "12:00", name: "왕들의 전쟁 개시 (CoL)", desc: "T1 텐트 채우기 & 성당 무료 부활, 숲속 성채 이전", type: "ow"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+      ]
+    },
+    { 
+      dayName: "일요일 (Sun)", 
+      themeTitle: "다음 주 논에이스 준비 (비축 모드)", 
+      themeConsume: "가속권 및 고급 모집 스크롤 아끼기 (비축)", 
+      events: [
+        { timeUTC: "10:00", name: "CoL 왕좌 쟁탈 종료", desc: "19:00 KST 전쟁 종료 및 보상 결산", type: "ow"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+      ]
+    }
+  ],
+  nonAce: [
+    { 
+      dayName: "월요일 (Mon)", 
+      themeTitle: "내정 정비 & 과학 연구", 
+      themeConsume: "연구 가속, 과학 기술 투자, 내정 발전", 
+      events: [
+        { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"}
+      ]
+    },
+    { 
+      dayName: "화요일 (Tue)", 
+      themeTitle: "룬 사용, 물자 수집 & 발전", 
+      themeConsume: "고급 룬 장착, 물자 채집, 영지 생산 수집", 
+      events: [
+        { timeUTC: "-", name: "연맹 시련 2일차 (3회 트라이)", desc: "매주 월~수 진행 · 매일 3회 도전 기회 소진 필수", type: "gate"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"},
+        { timeUTC: "13:20", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"}
+      ]
+    },
+    { 
+      dayName: "수요일 (Wed)", 
+      themeTitle: "장비 강화 & 금단의 보물", 
+      themeConsume: "장비 강화 재료 소모, 보물 탐색", 
+      events: [
+        { timeUTC: "-", name: "연맹 시련 3일차 (오늘 마감!)", desc: "월~수 연맹 시련 마지막 날 · 남은 3회 트라이 완료 필수", type: "gate"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "-", name: "행운의 뒤집기 1일차", desc: "무료 코인 6개 챙기기 & 수요일 22시 연맹 이벤트 휴식", type: "party"}
+      ]
+    },
+    { 
+      dayName: "목요일 (Thu)", 
+      themeTitle: "부대 정비 및 기본 훈련", 
+      themeConsume: "훈련 가속, 보병/기병/궁병 군비 증강", 
+      events: [
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"},
+        { timeUTC: "13:20", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"}
+      ]
+    },
+    { 
+      dayName: "금요일 (Fri)", 
+      themeTitle: "장비 및 룬 정밀 제련", 
+      themeConsume: "장비 옵션 리롤, 룬 강화, 제련석 소모", 
+      events: [
+        { timeUTC: "12:00", name: "파멸의 전장 (OW)", desc: "100% 안전 전장 맞대결! 약 4만 점 목표", type: "ow"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:15", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"}
+      ]
+    },
+    { 
+      dayName: "토요일 (Sat)", 
+      themeTitle: "전서버 원정 (SvS 1일차)", 
+      themeConsume: "24h 쉴드 필수, 홀수 시간 T1 다이아 채집", 
+      events: [
+        { timeUTC: "10:00", name: "SvS 전서버 원정 개시", desc: "24시간 쉴드 필수! 홀수 시간 다이아 파밍 (T1 공성차)", type: "ow"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+      ]
+    },
+    { 
+      dayName: "일요일 (Sun)", 
+      themeTitle: "다음 주 에이스 로드 준비 (비축)", 
+      themeConsume: "에이스 로드(보이드/모니카) 대비 모든 재료 비축", 
+      events: [
+        { timeUTC: "10:00", name: "SvS 전서버 원정 종료", desc: "19:00 KST 원정 종료 및 쉴드 해제 주의", type: "ow"},
+        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+      ]
+    }
+  ]
+};
+
+const mod = (n, m) => ((n % m) + m) % m;
+const pad2 = n => String(n).padStart(2, "0");
+
+function mondayOf(ms) {
+  const day = Math.floor(ms / DAY) * DAY;
+  return day - mod(new Date(day).getUTCDay() - 1, 7) * DAY;
+}
+
+function isAceWeek(ms) {
+  return mod(Math.round((mondayOf(ms) - ANCHOR) / WEEK), 2) === 1;
+}
+
+// 그 주에 열리는 대결·총동원 목록. 없는 주는 빈 배열.
+function allianceEventsOf(ms) {
+  const monday = mondayOf(ms), out = [];
+  const hit = c => mod(Math.round((monday - c.anchor) / WEEK), c.every) === 0;
+  if (hit(DUEL)) out.push({ id: "duel", name: "연맹 대결", expected: false });
+  if (hit(SHOWDOWN)) {
+    const key = new Date(monday).toISOString().substring(0, 10);
+    out.push({ id: "showdown", name: "연맹 총동원", expected: !SHOWDOWN.confirmed.includes(key) });
+  }
+  return out;
+}
+
+// 다음에 대결·총동원이 열리는 주
+function nextAllianceWeek(ms) {
+  for (let i = 1; i <= 8; i++) {
+    const monday = mondayOf(ms) + i * WEEK, events = allianceEventsOf(monday);
+    if (events.length) return { monday, events };
+  }
+  return null;
+}
+
+// 화면 시차로 본 '하루' 동안 시각이 정해진 일정 (dayShift: 0 오늘, 1 내일)
+function timedEventsOf(ms, offset, dayShift = 0) {
+  const localDay = Math.floor((ms + offset * HOUR) / DAY) + dayShift;
+  const out = [];
+  for (let d = -1; d <= 2; d++) {
+    const day = Math.floor(ms / DAY) * DAY + d * DAY;
+    const week = SCHEDULE_DATA[isAceWeek(day) ? "ace" : "nonAce"];
+    for (const ev of week[mod(new Date(day).getUTCDay() - 1, 7)].events) {
+      if (ev.timeUTC === "-") continue;
+      const [h, m] = ev.timeUTC.split(":").map(Number);
+      const at = day + h * HOUR + m * 60000;
+      if (Math.floor((at + offset * HOUR) / DAY) === localDay) out.push({ ...ev, at });
+    }
+  }
+  return out.sort((a, b) => a.at - b.at);
+}
+
+// 지금 진행 중인 것들 (서버 날짜 기준). guide 는 가이드 화면의 항목 id
+function runningNow(ms) {
+  const dow = mod(new Date(ms).getUTCDay() - 1, 7), day = Math.floor(ms / DAY) * DAY, out = [];
+  if (dow >= 3 && dow <= 5) {
+    const slot = Math.floor(new Date(ms).getUTCHours() / 8);
+    out.push({ name: `왕자의 전쟁 ${slot + 1}회차`, end: day + (slot + 1) * 8 * HOUR, guide: "prince" });
+  }
+  if (dow <= 2) out.push({ name: `연맹 시련 ${dow + 1}일차 · 오늘 3회`, end: day + DAY, guide: "alliance" });
+  if (!isAceWeek(ms) && dow >= 2 && dow <= 4) {
+    out.push({ name: `행운의 뒤집기 ${dow - 1}일차`, end: day + (5 - dow) * DAY, guide: "heroes" });
+  }
+  for (const ev of allianceEventsOf(ms)) {
+    out.push({ name: ev.name + (ev.expected ? " (예상)" : ""), end: mondayOf(ms) + WEEK, guide: "alliance" });
+  }
+  return out;
+}
+
+function dragonDay(ms) {
+  return mod(Math.floor((ms - DRAGON_ANCHOR) / DAY), 3) + 1;
+}
+
+// 마감 임박: 48시간 안에 끝나는 이벤트. important 표시가 있으면 먼저, 그다음 마감 순
+function dueSoon(events, ms, limit = 3) {
+  return (events || [])
+    .map(ev => ({ ev, end: ev.end_at ? Date.parse(ev.end_at) : null, start: ev.start_at ? Date.parse(ev.start_at) : null }))
+    .filter(x => x.end && x.end > ms && x.end - ms <= 2 * DAY && !(x.start && x.start > ms))
+    .sort((a, b) => (b.ev.important ? 1 : 0) - (a.ev.important ? 1 : 0) || a.end - b.end)
+    .slice(0, limit)
+    .sort((a, b) => a.end - b.end);
+}
