@@ -17,7 +17,7 @@ const SCHEDULE_DATA = {
       events: [
         { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
-        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "20분 진행. 집결 한 번에 5분이라 실제로는 15분 정도", type: "gate", minutes: 20}
+        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30}
       ]
     },
     { 
@@ -47,7 +47,7 @@ const SCHEDULE_DATA = {
       themeConsume: "병사 훈련, 드래곤 결정석, 성석(보라색 돌)", 
       events: [
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
-        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "20분 진행. 집결 한 번에 5분이라 실제로는 15분 정도", type: "gate", minutes: 20},
+        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30},
         { timeUTC: "13:20", name: "언데드 침략 (Undead)", desc: "연맹 성채 방어 & 병력 지원", type: "defence"}
       ]
     },
@@ -88,7 +88,7 @@ const SCHEDULE_DATA = {
       events: [
         { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
-        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "20분 진행. 집결 한 번에 5분이라 실제로는 15분 정도", type: "gate", minutes: 20}
+        { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30}
       ]
     },
     { 
@@ -118,7 +118,7 @@ const SCHEDULE_DATA = {
       themeConsume: "드래곤 코인(파랑=군사 포인트, 빨강=내정 포인트, 고급 드래곤 코인), 토템(파란 돌)", 
       events: [
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
-        { timeUTC: "13:20", name: "지옥의 문 (Gate)", desc: "20분 진행. 집결 한 번에 5분이라 실제로는 15분 정도", type: "gate", minutes: 20},
+        { timeUTC: "13:20", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30},
         { timeUTC: "13:45", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"}
       ]
     },
