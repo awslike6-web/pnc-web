@@ -42,3 +42,18 @@ test("마감 임박은 중요 표시를 먼저 고르고 끝난 것은 뺀다", 
   ];
   assert.deepEqual(plain(ctx.dueSoon(events, at("2026-12-31T19:00:00+09:00"), 2)).map(x => x.ev.name), ["보통1", "중요"]);
 });
+
+test("논에이스 묶음에 드래곤&토템이 들어가고, 끝나면 그날 테마로 돌아간다", () => {
+  const events = [{ id: "a", name: "드래곤&토템", end_at: "2027-01-01T09:00+09:00" }, { id: "b", name: "군대 확장", end_at: "2027-01-01T09:00+09:00" }];
+  const now = ctx.weekGroupOf(at("2026-12-31T22:50:00+09:00"), events);
+  assert.deepEqual([now.name, now.today, now.members.length], ["논에이스 이벤트", "드래곤&토템", 1]);
+  assert.equal(ctx.weekGroupOf(at("2027-01-01T09:01:00+09:00"), events).today, "장비 및 룬 정밀 제련");
+  assert.equal(ctx.weekGroupOf(at("2027-01-05T12:00:00+09:00"), events).name, "에이스 이벤트");
+});
+
+test("논에이스 주간 화·목 수호전은 22:45 KST", () => {
+  for (const day of ["2026-12-29", "2026-12-31"]) {
+    const ev = plain(ctx.timedEventsOf(at(`${day}T12:00:00+09:00`), 9)).find(e => e.name.startsWith("연맹 수호전"));
+    assert.equal(ev.at, at(`${day}T22:45:00+09:00`), day);
+  }
+});

@@ -3,7 +3,7 @@ const $ = id => document.getElementById(id);
 const VIEWS = ["home", "week", "events", "guide"];
 const TZ_LIST = [["KST", 9], ["UTC", 0], ["JST", 9], ["MSK", 3], ["CST/SGT", 8], ["CET", 1], ["EST", -5], ["PST", -8]];
 const WEEKDAYS = ["일", "월", "화", "수", "목", "금", "토"];
-const CATEGORIES = [["all", "전체"], ["alliance", "연맹"], ["personal", "개인"], ["season", "기념일"]];
+const CATEGORIES = [["all", "전체"], ["week", ""], ["alliance", "연맹"], ["personal", "개인"], ["season", "기념일"]];
 
 // 늘 열리는 이벤트. 우리 연맹이 시각을 정하거나 요일이 고정이라 남은 시간을 표시하지 않는다.
 const REGULAR_EVENTS = [
@@ -38,7 +38,7 @@ function fmtRemain(ms) {
 // ── 머리글·시간대 ──
 function renderHeader(now) {
   $("todayTitle").textContent = `${fmtDate(now)} ${fmtTime(now)}`;
-  $("weekTitle").textContent = isAceWeek(now) ? "에이스 로드 주간" : "논에이스 주간";
+  $("weekTitle").textContent = isAceWeek(now) ? "에이스 로드 주간 (보이드/모니카)" : "논에이스 주간 (노리스/이반)";
 }
 
 function renderTzOptions() {
@@ -65,9 +65,9 @@ function onTzChange(value) {
 
 // ── 첫 화면 ──
 function renderHome(now) {
-  const running = runningNow(now);
-  $("nowPanel").hidden = !running.length;
-  $("nowList").innerHTML = running.map(r =>
+  const running = runningNow(now), group = weekGroupOf(now, eventData?.events);
+  $("nowList").innerHTML = `<a class="row" href="#events/${group.id}"><span class="row-main">${esc(group.name)}<small>오늘 ${esc(group.today)}</small></span><span class="row-side">${fmtUntil(group.end, now)}까지</span></a>`
+    + running.map(r =>
     `<a class="row" href="#guide/${r.guide}"><span class="row-main">${esc(r.name)}</span><span class="row-side">${fmtUntil(r.end, now)}까지</span></a>`).join("");
 
   // 시작 30분 뒤까지는 '진행 중'으로 보고, 오늘 것이 모두 끝나면 내일 일정을 보여 준다
@@ -128,16 +128,17 @@ function renderEvents(now) {
     .map(ev => ({ ...ev, start: ev.start_at ? Date.parse(ev.start_at) : null, end: ev.end_at ? Date.parse(ev.end_at) : null }))
     .filter(ev => !ev.end || ev.end > now)
     .sort((a, b) => (a.end ?? a.start ?? Infinity) - (b.end ?? b.start ?? Infinity));
-  const all = [...live, ...REGULAR_EVENTS];
-  const list = all.filter(ev => (category === "all" || groupOf(ev) === category)
+  const all = [...live, ...REGULAR_EVENTS], group = weekGroupOf(now, eventData?.events);
+  const inCategory = (ev, id) => id === "all" || (id === "week" ? group.members.some(m => m.id === ev.id) : groupOf(ev) === id);
+  const list = all.filter(ev => inCategory(ev, category)
     && (!query || [ev.name, ev.summary, ev.rewards, ...(ev.actions || [])].join(" ").toLowerCase().includes(query)));
 
   $("eventChips").innerHTML = CATEGORIES.map(([id, name]) =>
-    `<button type="button" data-cat="${id}" class="${id === category ? "active" : ""}">${name} ${all.filter(ev => id === "all" || groupOf(ev) === id).length}</button>`).join("");
+    `<button type="button" data-cat="${id}" class="${id === category ? "active" : ""}">${id === "week" ? group.name : `${name} ${all.filter(ev => inCategory(ev, id)).length}`}</button>`).join("");
   $("eventUpdated").textContent = (eventData?.updated_at ? `마지막 등록 ${fmtDate(Date.parse(eventData.updated_at))} ${fmtTime(Date.parse(eventData.updated_at))}. ` : "")
     + "디스코드 스크린샷 채널에 이벤트 화면을 올리면 봇이 다음에 실행될 때 여기에 추가합니다. 몇 시간 걸릴 수 있으니 찍은 직후에 올려 주세요.";
 
-  $("eventList").innerHTML = list.map(ev => {
+  const card = ev => {
     const upcoming = ev.start && ev.start > now;
     const side = upcoming ? `${fmtUntil(ev.start, now)} 시작` : ev.end ? `${fmtUntil(ev.end, now)}까지` : ev.when ? "상시" : "마감 미확인";
     const key = String(ev.id || "").replace(/[^a-zA-Z0-9]/g, "");
@@ -157,7 +158,22 @@ function renderEvents(now) {
           ${ev.time_basis ? `<p class="hint">시각 근거: ${esc(ev.time_basis)}</p>` : ""}
         </div>
       </details>`;
-  }).join("") || `<p class="hint">찾는 이벤트가 없습니다.</p>`;
+  };
+
+  // 에이스·논에이스 이벤트는 한 묶음으로 맨 위에 보여 준다
+  const inGroup = ev => group.members.some(m => m.id === ev.id);
+  const members = list.filter(inGroup);
+  const groupHit = !query || members.length || `${group.name} ${group.heroes} ${group.days.map(d => d.themeTitle).join(" ")}`.toLowerCase().includes(query);
+  const groupHtml = ["all", "week"].includes(category) && groupHit ? `
+    <details class="fold is-group" id="event-${group.id}" ${category === "week" || query ? "open" : ""}>
+      <summary><span>${esc(group.name)}<small>${esc(group.heroes)}</small></span><small>오늘 ${esc(group.today)}</small></summary>
+      <div class="fold-body">
+        ${members.map(card).join("")}
+        <div>${group.days.map((d, i) => `<div class="row ${i === group.dow ? "is-next" : ""}"><span class="row-time">${esc(d.dayName[0])}</span><span class="row-main">${esc(d.themeTitle)}<small>${esc(d.themeConsume)}</small></span><span class="row-side">${i === group.dow ? "오늘" : ""}</span></div>`).join("")}</div>
+      </div>
+    </details>` : "";
+  $("eventList").innerHTML = groupHtml + list.filter(ev => !groupHtml || !inGroup(ev)).map(card).join("")
+    || `<p class="hint">찾는 이벤트가 없습니다.</p>`;
 }
 
 // ── 가이드 ── (본문은 index.html, 시각과 진행 표시만 갱신)
@@ -184,7 +200,7 @@ function route() {
   if (view === "events" && target) { category = "all"; $("eventSearch").value = ""; }
   renderAll();
   const el = target && $(`${view === "events" ? "event" : "guide"}-${target}`);
-  if (el) { el.open = true; el.scrollIntoView({ block: "start" }); } else window.scrollTo(0, 0);
+  if (el) { el.open = true; const parent = el.parentElement.closest("details"); if (parent) parent.open = true; el.scrollIntoView({ block: "start" }); } else window.scrollTo(0, 0);
 }
 
 function renderAll() {

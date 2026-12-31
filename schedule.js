@@ -98,8 +98,8 @@ const SCHEDULE_DATA = {
       events: [
         { timeUTC: "-", name: "연맹 시련 2일차 (3회 트라이)", desc: "매주 월~수 진행 · 매일 3회 도전 기회 소진 필수", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
-        { timeUTC: "13:15", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"},
-        { timeUTC: "13:20", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"}
+        { timeUTC: "13:20", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"},
+        { timeUTC: "13:45", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"}
       ]
     },
     { 
@@ -153,6 +153,12 @@ const SCHEDULE_DATA = {
   ]
 };
 
+// 주간 영웅 이벤트. members 는 그 주에 돌아가며 열리는 게임 이벤트 이름(게임 표기와 같게). 새로 확인되면 여기에 더한다.
+const WEEK_GROUPS = {
+  ace: { id: "groupAce", name: "에이스 이벤트", heroes: "에르보시아·카오스·모니카·보이드", members: [] },
+  nonAce: { id: "groupNonAce", name: "논에이스 이벤트", heroes: "노리스·이반·패티·안젤리타", members: ["드래곤&토템"] },
+};
+
 const mod = (n, m) => ((n % m) + m) % m;
 const pad2 = n => String(n).padStart(2, "0");
 
@@ -175,6 +181,14 @@ function allianceEventsOf(ms) {
     out.push({ id: "showdown", name: "연맹 총동원", expected: !SHOWDOWN.confirmed.includes(key) });
   }
   return out;
+}
+
+// 그 주의 영웅 이벤트 묶음: 오늘 테마와, 등록된 이벤트 중 묶음에 속하고 아직 안 끝난 것
+function weekGroupOf(ms, events) {
+  const key = isAceWeek(ms) ? "ace" : "nonAce", group = WEEK_GROUPS[key];
+  const dow = mod(new Date(ms).getUTCDay() - 1, 7);
+  const members = (events || []).filter(ev => group.members.includes(ev.name) && (!ev.end_at || Date.parse(ev.end_at) > ms));
+  return { ...group, days: SCHEDULE_DATA[key], dow, members, today: members.map(ev => ev.name).join(", ") || SCHEDULE_DATA[key][dow].themeTitle, end: Math.floor(ms / DAY) * DAY + DAY };
 }
 
 // 다음에 대결·총동원이 열리는 주

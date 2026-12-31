@@ -57,11 +57,11 @@ small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--text-
 .fold > summary { display: flex; justify-content: space-between; align-items: center; gap: 12px; min-height: 50px; padding: 8px 16px; cursor: pointer; list-style: none; font-weight: 700; }
 .fold > summary::-webkit-details-marker { display: none; }
 .fold > summary span { min-width: 0; overflow-wrap: anywhere; }
-.fold > summary small { flex: none; max-width: 52%; text-align: right; }
-.fold > summary small.is-urgent { color: #fda4af; }
+.fold > summary > small { flex: none; max-width: 52%; text-align: right; }
+.fold > summary > small.is-urgent { color: #fda4af; }
 .fold-body { padding: 4px 16px 14px; font-size: 0.9rem; display: grid; gap: 8px; }
 .fold-body > * { min-width: 0; }
-.fold-body .row + .row { margin-top: -8px; }
+.fold-body > .row + .row { margin-top: -8px; }
 
 .week-nav { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-bottom: 10px; }
 .week-nav input { grid-column: 1 / -1; width: 100%; }
@@ -234,3 +234,7 @@ small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--text-
 .fold-body .slot-card.active-slot::after { content: none; }
 .fold-body .slot-card.active-slot::before { content: "현재 회차 진행 중"; display: inline-block; margin-bottom: 6px; background: var(--accent-purple); color: #0f172a; font-size: 0.72rem; font-weight: 900; padding: 2px 10px; border-radius: 10px; }
 .fold-body .slot-items, .fold-body .reward-grid { grid-template-columns: minmax(0, 1fr); }
+
+/* 에이스·논에이스 이벤트 묶음 */
+.fold.is-group { border-color: var(--accent-blue); }
+.fold .fold { background: var(--bg-card); margin: 0; }
