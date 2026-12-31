@@ -105,7 +105,7 @@ const SCHEDULE_DATA = {
     { 
       dayName: "수요일 (Wed)", 
       themeTitle: "장비·금단의 보물", 
-      themeConsume: "장비(빨간 돌), 금단의 보물(괴담/은 보물상자)", 
+      themeConsume: "장비(빨간 돌), 금단의 보물(「괴담은」 보물상자 획득)", 
       events: [
         { timeUTC: "-", name: "연맹 시련 3일차 (오늘 마감!)", desc: "월~수 연맹 시련 마지막 날 · 남은 3회 트라이 완료 필수", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
