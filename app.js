@@ -107,7 +107,7 @@ function renderWeek(now) {
       <details class="fold ${isToday ? "is-today" : ""}" ${isToday ? "open" : ""}>
         <summary><span>${dayLabel(date)} ${esc(day.dayName.split(" ")[0])}${isToday ? " · 오늘" : ""}</span><small>${esc(day.themeTitle)}</small></summary>
         <div class="fold-body">
-          <p class="hint">쓰면 좋은 재료: ${esc(day.themeConsume)}</p>
+          <p class="hint">할 일·재료: ${esc(day.themeConsume)}</p>
           ${day.events.map(ev => {
             const [h, m] = ev.timeUTC.split(":").map(Number);
             const time = ev.timeUTC === "-" ? "종일" : fmtTime(date + h * HOUR + m * 60000);

@@ -83,8 +83,8 @@ const SCHEDULE_DATA = {
   nonAce: [
     { 
       dayName: "월요일 (Mon)", 
-      themeTitle: "내정 정비 & 과학 연구", 
-      themeConsume: "연구 가속, 과학 기술 투자, 내정 발전", 
+      themeTitle: "영웅 업그레이드·모집", 
+      themeConsume: "영웅 업그레이드, 인연 꽃 선물, 영웅 모집 아이템 획득", 
       events: [
         { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -93,8 +93,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "화요일 (Tue)", 
-      themeTitle: "룬 사용, 물자 수집 & 발전", 
-      themeConsume: "고급 룬 장착, 물자 채집, 영지 생산 수집", 
+      themeTitle: "가속·룬·성석", 
+      themeConsume: "가속(건물·연구·채집·훈련), 룬(초록 돌·노란 돌), 성석(보라 돌)", 
       events: [
         { timeUTC: "-", name: "연맹 시련 2일차 (3회 트라이)", desc: "매주 월~수 진행 · 매일 3회 도전 기회 소진 필수", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -104,8 +104,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "수요일 (Wed)", 
-      themeTitle: "장비 강화 & 금단의 보물", 
-      themeConsume: "장비 강화 재료 소모, 보물 탐색", 
+      themeTitle: "장비·금단의 보물", 
+      themeConsume: "장비(빨간 돌), 금단의 보물(괴담/은 보물상자)", 
       events: [
         { timeUTC: "-", name: "연맹 시련 3일차 (오늘 마감!)", desc: "월~수 연맹 시련 마지막 날 · 남은 3회 트라이 완료 필수", type: "gate"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -114,8 +114,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "목요일 (Thu)", 
-      themeTitle: "부대 정비 및 기본 훈련", 
-      themeConsume: "훈련 가속, 보병/기병/궁병 군비 증강", 
+      themeTitle: "드래곤&토템", 
+      themeConsume: "드래곤 코인(파랑=군사 포인트, 빨강=내정 포인트, 고급 드래곤 코인), 토템(파란 돌)", 
       events: [
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
         { timeUTC: "13:20", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"},
@@ -124,8 +124,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "금요일 (Fri)", 
-      themeTitle: "장비 및 룬 정밀 제련", 
-      themeConsume: "장비 옵션 리롤, 룬 강화, 제련석 소모", 
+      themeTitle: "드래곤 언어 보석·영광의 인장", 
+      themeConsume: "드래곤 언어 보석(드래곤 캐슬), 영광의 인장(노란색 용 인형)", 
       events: [
         { timeUTC: "12:00", name: "파멸의 전장 (OW)", desc: "100% 안전 전장 맞대결! 약 4만 점 목표", type: "ow"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
@@ -134,8 +134,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "토요일 (Sat)", 
-      themeTitle: "전서버 원정 (SvS 1일차)", 
-      themeConsume: "24h 쉴드 필수, 홀수 시간 T1 다이아 채집", 
+      themeTitle: "다이아몬드 소비", 
+      themeConsume: "다이아몬드, 빙원(곡괭이, 4주에 한 번)", 
       events: [
         { timeUTC: "10:00", name: "SvS 전서버 원정 개시", desc: "24시간 쉴드 필수! 홀수 시간 다이아 파밍 (T1 공성차)", type: "ow"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
@@ -143,8 +143,8 @@ const SCHEDULE_DATA = {
     },
     { 
       dayName: "일요일 (Sun)", 
-      themeTitle: "다음 주 에이스 로드 준비 (비축)", 
-      themeConsume: "에이스 로드(보이드/모니카) 대비 모든 재료 비축", 
+      themeTitle: "드래곤 스킬·다이아몬드·호크룩스", 
+      themeConsume: "드래곤 스킬 업그레이드(드래곤 결정석), 다이아몬드, 호크룩스(혼기), 빙원(곡괭이, 4주에 한 번)", 
       events: [
         { timeUTC: "10:00", name: "SvS 전서버 원정 종료", desc: "19:00 KST 원정 종료 및 쉴드 해제 주의", type: "ow"},
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}

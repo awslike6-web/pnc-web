@@ -47,7 +47,7 @@ test("논에이스 묶음에 드래곤&토템이 들어가고, 끝나면 그날 
   const events = [{ id: "a", name: "드래곤&토템", end_at: "2027-01-01T09:00+09:00" }, { id: "b", name: "군대 확장", end_at: "2027-01-01T09:00+09:00" }];
   const now = ctx.weekGroupOf(at("2026-12-31T22:50:00+09:00"), events);
   assert.deepEqual([now.name, now.today, now.members.length], ["논에이스 이벤트", "드래곤&토템", 1]);
-  assert.equal(ctx.weekGroupOf(at("2027-01-01T09:01:00+09:00"), events).today, "장비 및 룬 정밀 제련");
+  assert.equal(ctx.weekGroupOf(at("2027-01-01T09:01:00+09:00"), events).today, "드래곤 언어 보석·영광의 인장");
   assert.equal(ctx.weekGroupOf(at("2027-01-05T12:00:00+09:00"), events).name, "에이스 이벤트");
 });
 
