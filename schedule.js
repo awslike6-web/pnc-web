@@ -118,8 +118,8 @@ const SCHEDULE_DATA = {
       themeConsume: "훈련 가속, 보병/기병/궁병 군비 증강", 
       events: [
         { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
-        { timeUTC: "13:15", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"},
-        { timeUTC: "13:20", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"}
+        { timeUTC: "13:20", name: "지옥의 문 (Gate)", desc: "연맹 인페르노 게이트 소환 및 격파", type: "gate"},
+        { timeUTC: "13:45", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"}
       ]
     },
     { 

@@ -21,7 +21,7 @@ test("대결은 2주, 총동원은 4주 주기이고 없는 주도 있다", () =
 test("12/31(목) 저녁 KST 의 오늘 일정과 진행 중 이벤트", () => {
   const now = at("2026-12-31T18:40:00+09:00");
   assert.deepEqual(plain(ctx.timedEventsOf(now, 9)).map(e => new Date(e.at).toISOString()),
-    ["2026-12-31T13:00:00.000Z", "2026-12-31T13:15:00.000Z", "2026-12-31T13:20:00.000Z"]);
+    ["2026-12-31T13:00:00.000Z", "2026-12-31T13:20:00.000Z", "2026-12-31T13:45:00.000Z"]);
   const running = plain(ctx.runningNow(now));
   assert.deepEqual(running.map(r => r.name), ["왕자의 전쟁 2회차", "행운의 뒤집기 2일차"]);
   assert.equal(running[0].end, at("2027-01-01T01:00:00+09:00"));
