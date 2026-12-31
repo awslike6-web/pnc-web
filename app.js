@@ -8,7 +8,7 @@ const CATEGORIES = [["all", "전체"], ["week", ""], ["alliance", "연맹"], ["p
 // 늘 열리는 이벤트. 우리 연맹이 시각을 정하거나 요일이 고정이라 남은 시간을 표시하지 않는다.
 const REGULAR_EVENTS = [
   { id: "regPrince", name: "왕자의 전쟁", category: "personal", when: "목·금·토, 8시간마다 회차 변경", summary: "진품·드래곤 결정석 등 회차별 재료로 포인트를 모읍니다.", rewards: "800,000점 이상이면 개인 랭킹 보상" },
-  { id: "regGate", name: "지옥의 문", category: "alliance", when: "우리 연맹이 정한 시각 (이번 주 시간표 참고)", summary: "R4 이상이 열고, 연맹원 집결로 지옥 사신을 처치합니다. 참여하면 71시간 쿨타임이 있고, 연맹을 나갔다 돌아오면 다시 참여할 수 없습니다." },
+  { id: "regGate", name: "지옥의 문", category: "alliance", when: "우리 연맹이 정한 시각 (이번 주 시간표 참고)", summary: "R4 이상이 열고, 연맹원 집결로 지옥 사신을 처치합니다. 20분 동안 열리는데 집결 한 번에 5분이 걸려 실제로는 15분 정도입니다. 참여하면 71시간 쿨타임이 있고, 연맹을 나갔다 돌아오면 다시 참여할 수 없습니다." },
   { id: "regDefence", name: "연맹 수호전", category: "alliance", when: "우리 연맹이 정한 시각 (이번 주 시간표 참고)", summary: "Lv15 이상 연맹이 참여하고 모집관·외교관이 엽니다. 부상과 사망이 없습니다.", rewards: "처치한 몬스터 수에 따라 보상" },
 ];
 
@@ -70,8 +70,8 @@ function renderHome(now) {
     + running.map(r =>
     `<a class="row" href="#guide/${r.guide}"><span class="row-main">${esc(r.name)}</span><span class="row-side">${fmtUntil(r.end, now)}까지</span></a>`).join("");
 
-  // 시작 30분 뒤까지는 '진행 중'으로 보고, 오늘 것이 모두 끝나면 내일 일정을 보여 준다
-  const over = ev => ev.at + HOUR / 2 < now;
+  // 오늘 것이 모두 끝나면 내일 일정을 보여 준다
+  const over = ev => endOf(ev) <= now;
   let list = timedEventsOf(now, tzOffset), tomorrow = false;
   if (!list.some(ev => !over(ev))) { list = timedEventsOf(now, tzOffset, 1); tomorrow = true; }
   const next = list.find(ev => ev.at > now);
@@ -79,7 +79,7 @@ function renderHome(now) {
   $("todayList").innerHTML = list.map(ev => `
     <div class="row ${over(ev) ? "is-over" : ""} ${ev === next ? "is-next" : ""}">
       <span class="row-time">${fmtTime(ev.at)}</span><span class="row-main">${esc(ev.name)}</span>
-      <span class="row-side">${over(ev) ? "끝" : ev.at <= now ? "진행 중" : ev === next ? `${fmtRemain(ev.at - now)} 뒤` : ""}</span>
+      <span class="row-side">${over(ev) ? "끝" : ev.at <= now ? (ev.minutes ? `${fmtTime(endOf(ev))}까지` : "진행 중") : ev === next ? `${fmtRemain(ev.at - now)} 뒤` : ""}</span>
     </div>`).join("") || `<p class="hint">정해진 일정이 없습니다.</p>`;
 
   const due = dueSoon(eventData?.events, now);
