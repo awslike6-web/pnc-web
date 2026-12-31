@@ -3,279 +3,262 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>PnC 연맹 스케줄 & 대형 이벤트 종합 관제탑</title>
+  <title>PnC 연맹 일정</title>
   <link rel="stylesheet" href="./style.css">
 </head>
 <body>
   <div class="container">
-    <!-- 헤더 -->
-    <header>
-      <div class="header-top">
-        <div class="title-area">
-          <h1>🏰 PnC 연맹 캘린더 & 종합 시간표 2.0</h1>
-          <p>퍼즐앤카오스 주간 연맹 고정 일정 · 소비 이벤트 · 왕자의 전쟁 · 3대 전장 가이드</p>
-        </div>
-
-        <!-- 시차 설정 컨트롤러 (KST, UTC 기본 + 수동 커스텀 & 로컬스토리지 저장) -->
-        <div class="tz-control-wrapper">
-          <button class="tz-btn" id="btnTzKst" onclick="setTZ('KST', 9)">🇰🇷 KST (+9)</button>
-          <button class="tz-btn" id="btnTzUtc" onclick="setTZ('UTC', 0)">🌐 UTC (+0)</button>
-          <select class="tz-custom-select" id="customTzSelect" onchange="onCustomTZChange(this.value)">
-            <option value="">수동 설정...</option>
-            <option value="9">🇯🇵 JST (UTC+9)</option>
-            <option value="3">🇷🇺 MSK (UTC+3)</option>
-            <option value="8">🇨🇳 CST / SGT (UTC+8)</option>
-            <option value="1">🇪🇺 CET (UTC+1)</option>
-            <option value="-5">🇺🇸 EST (UTC-5)</option>
-            <option value="-8">🇺🇸 PST (UTC-8)</option>
-            <option value="custom">기타 오프셋 입력</option>
-          </select>
-        </div>
+    <header class="top">
+      <div>
+        <h1 id="todayTitle">PnC 연맹 일정</h1>
+        <p id="weekTitle"></p>
       </div>
-
-      <!-- 실시간 상태 바 -->
-      <div class="live-status-bar">
-        <span id="currentDateBadge" class="badge badge-neutral">📅 시간 계산 중...</span>
-        <span id="currentWeekBadge" class="badge badge-ace">🏆 주간 계산 중...</span>
-        <span id="allianceEventBadge" class="badge badge-event">🎪 연맹 이벤트: ⚔️ 연맹 대결 (Alliance Duel)</span>
-        <span id="trialBadge" class="badge badge-ace" style="background:rgba(192,132,252,0.15); border-color:#a855f7;">🏛️ 연맹 시련: 확인 중...</span>
-        <span id="princeBadge" class="badge badge-prince">👑 왕자의 전쟁: 확인 중</span>
-        <span id="dragonBadge" class="badge badge-dragon">🐉 드래곤 캐슬: 1일차</span>
-      </div>
+      <select id="tzSelect" class="tz-select" aria-label="시간대"></select>
     </header>
 
-    <!-- 날짜 네비게이션 컨트롤러 (과거/미래 일정 자유 탐색) -->
-    <div class="date-nav-bar">
-      <div class="date-nav-left">
-        <button class="date-nav-btn" onclick="moveWeek(-1)">◀ 지난 주</button>
-        <button class="date-nav-btn" onclick="goToToday()">오늘 (Today)</button>
-        <button class="date-nav-btn" onclick="moveWeek(1)">다음 주 ▶</button>
-      </div>
-      <div style="display: flex; align-items: center; gap: 8px;">
-        <span style="font-size:0.82rem; color:var(--text-muted); font-weight:700;">날짜 이동:</span>
-        <input type="date" id="datePicker" class="date-input" onchange="onDatePicked(this.value)">
-      </div>
-    </div>
+    <!-- 첫 화면: 지금 볼 것만 -->
+    <main id="view-home" class="view">
+      <section class="panel" id="nowPanel"><h2>지금</h2><div id="nowList"></div></section>
+      <section class="panel"><h2 id="todayHead">오늘 우리 연맹</h2><div id="todayList"></div></section>
+      <section class="panel"><h2>마감 임박</h2><div id="dueList"></div></section>
+    </main>
 
-    <!-- 📸 스크린샷으로 확인된 이벤트 (pnc-bot이 events.json으로 동기화) -->
-    <section class="shot-panel" id="shotPanel" hidden>
-      <div class="shot-panel-head">
-        <h2>📸 게임 화면으로 확인된 이벤트</h2>
-        <span id="shotUpdated"></span>
+    <main id="view-week" class="view" hidden>
+      <div class="week-nav">
+        <button type="button" id="btnPrevWeek">지난 주</button>
+        <button type="button" id="btnThisWeek">이번 주</button>
+        <button type="button" id="btnNextWeek">다음 주</button>
+        <input type="date" id="datePicker" aria-label="날짜 이동">
       </div>
-      <div class="shot-list" id="shotList"></div>
-    </section>
+      <div class="week-info" id="weekInfo"></div>
+      <div id="weekList"></div>
+    </main>
 
-    <!-- 탭 네비게이션 (5대 탭) -->
-    <nav class="nav-tabs">
-      <button class="tab-btn active" onclick="switchTab('tab-schedule', this)">📅 주간 시간표 & 소비</button>
-      <button class="tab-btn" onclick="switchTab('tab-prince', this)">🎯 왕자의 전쟁 (8시간 풀)</button>
-      <button class="tab-btn" onclick="switchTab('tab-war', this)">⚔️ 3대 전장 (OW/CoL/SvS)</button>
-      <button class="tab-btn" onclick="switchTab('tab-alliance', this)">🎪 대형 연맹 이벤트</button>
-      <button class="tab-btn" onclick="switchTab('tab-heroes', this)">🃏 영웅 & 무장 도감</button>
-    </nav>
+    <main id="view-events" class="view" hidden>
+      <input type="search" id="eventSearch" class="search" placeholder="이벤트 이름이나 내용으로 찾기" aria-label="이벤트 찾기">
+      <div class="chips" id="eventChips"></div>
+      <div id="eventList"></div>
+      <p class="hint" id="eventUpdated"></p>
+    </main>
 
-    <!-- 탭 1: 주간 연맹 시간표 & 소비 테마 -->
-    <section id="tab-schedule" class="tab-content active">
-      <div class="schedule-grid" id="scheduleGrid">
-        <!-- JS로 선택된 주의 요일 카드 렌더링 -->
-      </div>
-
-      <div class="info-banner">
-        <div>🏹 <strong>H.F (Hunt Focus / 사냥 집중)</strong>: 매일 <span class="time-hf">22:00 KST</span>에 사냥 집중 활성화 후 몬스터 거점 집중 사냥!</div>
-        <div>⚔️ <strong>OW (Oblivion War / 파멸의 전장)</strong>: 매주 금요일 <span class="time-ow">21:00 KST</span> (100% 안전 전장, 병력 손실 없음, 약 4만 점 목표)</div>
-        <div>🚪 <strong>기본 연맹 이벤트 시작</strong>: <span class="time-main">22:15 ~ 22:20 KST</span> (지옥의 문, 파티, 방어전 등)</div>
-        <div>😴 <strong>수요일</strong>: 연맹 공식 이벤트 없음 (자율 채집 및 재료 정비)</div>
-        <div>🐉 <strong>드래곤 캐슬 (퍼즐 미니게임)</strong>: 3일에 1회 리셋되어 1타임 트라이 가능! 오늘 드래곤 보석 이벤트가 있는 날 꼭 클리어하세요.</div>
-      </div>
-    </section>
-
-    <!-- 탭 2: 왕자의 전쟁 8시간 정밀 풀 -->
-    <section id="tab-prince" class="tab-content">
+    <main id="view-guide" class="view" hidden>
+      <details class="fold" id="guide-prince">
+        <summary><span>왕자의 전쟁 회차표</span><small>목·금·토, 8시간마다 변경</small></summary>
+        <div class="fold-body">
       <div style="margin-bottom: 14px; font-size: 0.88rem; color: var(--text-muted);">
-        👑 <strong>목·금·토 3일간 진행</strong>되며, 8시간마다 테마가 변경됩니다. 본인이 충분히 보유한 재료일 때만 선별 진행하세요!
+         <strong>목·금·토 3일간 진행</strong>되며, 8시간마다 테마가 변경됩니다. 본인이 충분히 보유한 재료일 때만 선별 진행하세요!
       </div>
 
       <div class="slot-card" id="slotCard1">
         <div class="slot-header">
-          <div class="slot-num">🎯 1회차 스프린트</div>
+          <div class="slot-num"> 1회차 스프린트</div>
           <div class="slot-time-badge time-slot-1">09:00 ~ 16:55 KST</div>
         </div>
         <div class="slot-items">
-          <div class="item-chip">🛡️ 장비 & 토템 (Equipment & Totems)</div>
-          <div class="item-chip">🔮 룬 & 성석 (Runes & Holy Stones - 목 유력)</div>
-          <div class="item-chip">⏳ 종합 가속 (건설/연구/훈련 Speed-ups)</div>
-          <div class="item-chip">🦸 영웅 획득 (Hero Acquisition)</div>
-          <div class="item-chip">⚔️ 운명의 무장 (Fated Armaments)</div>
+          <div class="item-chip"> 장비 & 토템 (Equipment & Totems)</div>
+          <div class="item-chip"> 룬 & 성석 (Runes & Holy Stones - 목 유력)</div>
+          <div class="item-chip"> 종합 가속 (건설/연구/훈련 Speed-ups)</div>
+          <div class="item-chip"> 영웅 획득 (Hero Acquisition)</div>
+          <div class="item-chip"> 운명의 무장 (Fated Armaments)</div>
         </div>
       </div>
 
       <div class="slot-card" id="slotCard2">
         <div class="slot-header">
-          <div class="slot-num">🎯 2회차 스프린트</div>
+          <div class="slot-num"> 2회차 스프린트</div>
           <div class="slot-time-badge time-slot-2">17:00 ~ 00:55 KST</div>
         </div>
         <div class="slot-items">
-          <div class="item-chip">⚔️ 훈련 달성 & 가속 (Training Speed-ups)</div>
-          <div class="item-chip">🔬 연구 달성 & 가속 (Research Speed-ups)</div>
-          <div class="item-chip">⚡ 스태미나 & AP 소모 (Stamina & AP)</div>
-          <div class="item-chip">🐉 드래곤 젬 (Dragon Gems)</div>
-          <div class="item-chip">⚔️ 운명의 무장 (Fated Armaments)</div>
-          <div class="item-chip">✨ 희귀 아이템 & 드래곤 크리스탈</div>
+          <div class="item-chip"> 훈련 달성 & 가속 (Training Speed-ups)</div>
+          <div class="item-chip"> 연구 달성 & 가속 (Research Speed-ups)</div>
+          <div class="item-chip"> 스태미나 & AP 소모 (Stamina & AP)</div>
+          <div class="item-chip"> 드래곤 젬 (Dragon Gems)</div>
+          <div class="item-chip"> 운명의 무장 (Fated Armaments)</div>
+          <div class="item-chip"> 희귀 아이템 & 드래곤 크리스탈</div>
         </div>
       </div>
 
       <div class="slot-card" id="slotCard3">
         <div class="slot-header">
-          <div class="slot-num">🎯 3회차 스프린트</div>
+          <div class="slot-num"> 3회차 스프린트</div>
           <div class="slot-time-badge time-slot-3">01:00 ~ 08:55 KST</div>
         </div>
         <div class="slot-items">
-          <div class="item-chip">💎 다이아몬드 소모 (Diamonds)</div>
-          <div class="item-chip">🏗️ 건설 달성 & 가속 (Construction Speed-ups)</div>
-          <div class="item-chip">📈 종합 전력 달성 (건설/연구/훈련)</div>
-          <div class="item-chip">🎖️ 드래곤 포인트 & 영광의 문장</div>
-          <div class="item-chip">⚔️ 운명의 무장 (Fated Armaments)</div>
+          <div class="item-chip"> 다이아몬드 소모 (Diamonds)</div>
+          <div class="item-chip"> 건설 달성 & 가속 (Construction Speed-ups)</div>
+          <div class="item-chip"> 종합 전력 달성 (건설/연구/훈련)</div>
+          <div class="item-chip"> 드래곤 포인트 & 영광의 문장</div>
+          <div class="item-chip"> 운명의 무장 (Fated Armaments)</div>
         </div>
       </div>
 
       <div class="info-banner" style="margin-top: 14px;">
-        <div>💡 <strong>핵심 행동 꿀팁</strong>: 【병사 훈련】 미션은 상대적으로 요구치가 낮으므로 적당한 가속권이 있다면 적극 완료하여 별하늘 영웅 조각을 챙기세요!</div>
+        <div> <strong>핵심 행동 꿀팁</strong>: 【병사 훈련】 미션은 상대적으로 요구치가 낮으므로 적당한 가속권이 있다면 적극 완료하여 별하늘 영웅 조각을 챙기세요!</div>
+        <div><strong>랭킹 보상</strong>: 800,000점 이상이면 개인 랭킹 보상을 받을 수 있습니다.</div>
       </div>
-    </section>
-
-    <!-- 탭 3: 3대 전장 가이드 (OW / CoL / SvS) -->
-    <section id="tab-war" class="tab-content">
+        </div>
+      </details>
+      <details class="fold" id="guide-war">
+        <summary><span>전장</span><small>OW, CoL, SvS, 보루 쟁탈, 스칼렛의 기원</small></summary>
+        <div class="fold-body">
       <div class="guide-card">
-        <h3>⚔️ OW (Oblivion War / 파멸의 전장)</h3>
+        <h3> OW (Oblivion War / 파멸의 전장)</h3>
         <p style="font-size:0.85rem; color:var(--text-muted); margin-bottom:12px;">매주 금요일 <span class="time-ow">21:00 KST</span> (12:00 UTC) 진행</p>
         <ul class="guide-rule-list">
-          <li>🛡️ <strong>100% 안전 전장</strong>: 전투 중 발생하는 모든 부상병은 전장 종료 후 즉시 100% 무료 자동 치유됩니다. (사망자 0명)</li>
-          <li>🎯 <strong>개인 목표 점수</strong>: 최소 약 4만 점을 목표로 중앙 거점 점령 및 적 부대 교전에 적극 참여하세요.</li>
-          <li>📜 <strong>연맹 협약</strong>: 전투 전 상대 연맹과의 사전 협약(NAP)을 연맹 채팅 및 공지에서 반드시 확인하세요.</li>
+          <li> <strong>100% 안전 전장</strong>: 전투 중 발생하는 모든 부상병은 전장 종료 후 즉시 100% 무료 자동 치유됩니다. (사망자 0명)</li>
+          <li> <strong>개인 목표 점수</strong>: 최소 약 4만 점을 목표로 중앙 거점 점령 및 적 부대 교전에 적극 참여하세요.</li>
+          <li> <strong>연맹 협약</strong>: 전투 전 상대 연맹과의 사전 협약(NAP)을 연맹 채팅 및 공지에서 반드시 확인하세요.</li>
+          <li>참가 조건: 성채 Lv18 이상 연맹원 10~30명이 신청합니다. 연맹이 「스칼렛의 기원」에 참가 중이면 참여할 수 없습니다.</li>
         </ul>
       </div>
 
       <div class="guide-card">
-        <h3>👑 CoL (Clash of Lords / 왕들의 전쟁)</h3>
+        <h3> CoL (Clash of Lords / 왕들의 전쟁)</h3>
         <p style="font-size:0.85rem; color:var(--accent-purple); margin-bottom:12px;">에이스 주간 토요일 21:00 KST ~ 일요일 19:00 KST</p>
         <ul class="guide-rule-list">
-          <li>⛺ <strong>T1 의무대 텐트 채우기</strong>: 고티어 병력 손실을 막기 위해 의무대 용량을 저티어(T1) 병사로 미리 채워두는 전략이 필수입니다.</li>
-          <li>⛪ <strong>성당 무료 부활</strong>: 사망한 병사는 주말 종료 후 성당(Cathedral)을 통해 무료로 일정 비율 복구됩니다.</li>
-          <li>🌲 <strong>숲속 성채 이전</strong>: 왕좌 쟁탈전에 참여하는 주력 부대는 숲 지역으로 성채를 이전하여 랠리 지원 속도를 극대화합니다.</li>
+          <li> <strong>T1 의무대 텐트 채우기</strong>: 고티어 병력 손실을 막기 위해 의무대 용량을 저티어(T1) 병사로 미리 채워두는 전략이 필수입니다.</li>
+          <li> <strong>성당 무료 부활</strong>: 사망한 병사는 주말 종료 후 성당(Cathedral)을 통해 무료로 일정 비율 복구됩니다.</li>
+          <li> <strong>숲속 성채 이전</strong>: 왕좌 쟁탈전에 참여하는 주력 부대는 숲 지역으로 성채를 이전하여 랠리 지원 속도를 극대화합니다.</li>
         </ul>
       </div>
 
       <div class="guide-card">
-        <h3>🌐 SvS (Server vs Server / 전서버 원정)</h3>
+        <h3> SvS (Server vs Server / 전서버 원정)</h3>
         <p style="font-size:0.85rem; color:var(--accent-blue); margin-bottom:12px;">논에이스 주간 토요일 19:00 KST ~ 일요일 19:00 KST</p>
         <ul class="guide-rule-list">
-          <li>🛡️ <strong>24시간 보호막(쉴드) 절대 필수</strong>: 적 서버의 게릴라 공격에 대비해 원정 개시 전 24시간 쉴드를 반드시 켜두세요.</li>
-          <li>💎 <strong>홀수 시간 다이아 채집</strong>: 적 서버 맵의 고레벨 다이아 광산은 홀수 시간에 T1 공성차를 파견하여 채집하며, 4시간 후 자동 복귀합니다.</li>
+          <li> <strong>24시간 보호막(쉴드) 절대 필수</strong>: 적 서버의 게릴라 공격에 대비해 원정 개시 전 24시간 쉴드를 반드시 켜두세요.</li>
+          <li> <strong>홀수 시간 다이아 채집</strong>: 적 서버 맵의 고레벨 다이아 광산은 홀수 시간에 T1 공성차를 파견하여 채집하며, 4시간 후 자동 복귀합니다.</li>
           <li>⚠️ <strong>일요일 19:00 종료 주의</strong>: 전쟁 종료 시 쉴드가 해제되면서 공격받지 않도록 종료 10분 전 상태를 점검하세요.</li>
         </ul>
       </div>
-    </section>
-
-    <!-- 탭 4: 대형 연맹 이벤트 & 시련 (대결 / 30인 퍼즐 대항전 / 시련 / 총동원) -->
-    <section id="tab-alliance" class="tab-content">
+    
+      <div class="guide-card">
+        <h3>보루 쟁탈</h3>
+        <ul class="guide-rule-list">
+          <li><strong>신청</strong>: 연맹 리더·모집관·외교관이 할 수 있습니다.</li>
+          <li><strong>승리 조건</strong>: 보루 1개에서 타워 4개를 고르고, 선포 후 2시간 안에 30분 연속 점령하면 승리합니다.</li>
+        </ul>
+      </div>
+      <div class="guide-card">
+        <h3>파멸 전장 리그: 스칼렛의 기원</h3>
+        <ul class="guide-rule-list">
+          <li><strong>진행</strong>: 연맹 단위로 2개월 동안 예선, 조별전, 챔피언십 토너먼트 순서로 열립니다.</li>
+          <li><strong>점령</strong>: 거점을 3분 동안 방어하면 점령합니다.</li>
+        </ul>
+      </div>
+        </div>
+      </details>
+      <details class="fold" id="guide-alliance">
+        <summary><span>연맹 이벤트</span><small>대결, 30인 대항전, 시련, 총동원</small></summary>
+        <div class="fold-body">
       <!-- 1. 연맹 대결 (1주일 테마 포인트전) -->
       <div class="guide-card" id="card-duel">
-        <h3>⚔️ 【연맹 대결】 (Alliance Duel) <span id="badge-active-duel" style="display:none; font-size:0.75rem; background:var(--accent-gold); color:#0f172a; padding:2px 8px; border-radius:10px; font-weight:900; margin-left:8px;">🔥 현재 진행 중</span></h3>
+        <h3> 【연맹 대결】 (Alliance Duel) <span id="badge-active-duel" style="display:none; font-size:0.75rem; background:var(--accent-gold); color:#0f172a; padding:2px 8px; border-radius:10px; font-weight:900; margin-left:8px;"> 현재 진행 중</span></h3>
         <p style="font-size:0.85rem; color:var(--accent-gold); margin-bottom:12px;">월요일 ~ 일요일 1주일간 두 연맹 1:1 매칭 테마 포인트 대항전</p>
         <ul class="guide-rule-list">
-          <li>🏆 <strong>승리 룰</strong>: 매일 주어지는 테마(아이템 소비, 건설, 연구, 훈련, 가속 등)로 포인트를 많이 획득한 연맹이 <strong>해당 일자의 일일 승리</strong>를 가져갑니다.</li>
-          <li>👑 <strong>최종 우승</strong>: 1주일 동안 더 많은 일일 승리를 획득한 연맹이 최종 우승하며 막대한 최종 상자를 획득합니다. (동점 방지를 위해 매일 승리 필수!)</li>
-          <li>💡 <strong>공략 팁</strong>: 상대 연맹의 포인트 추이를 보고 이길 수 있는 날에 가속권과 재료를 집중 투자하여 확실한 승점을 챙기세요.</li>
+          <li> <strong>승리 룰</strong>: 매일 주어지는 테마(아이템 소비, 건설, 연구, 훈련, 가속 등)로 포인트를 많이 획득한 연맹이 <strong>해당 일자의 일일 승리</strong>를 가져갑니다.</li>
+          <li> <strong>최종 우승</strong>: 1주일 동안 더 많은 일일 승리를 획득한 연맹이 최종 우승하며 막대한 최종 상자를 획득합니다. (동점 방지를 위해 매일 승리 필수!)</li>
+          <li> <strong>공략 팁</strong>: 상대 연맹의 포인트 추이를 보고 이길 수 있는 날에 가속권과 재료를 집중 투자하여 확실한 승점을 챙기세요.</li>
         </ul>
       </div>
 
       <!-- 2. 연맹 30인 퍼즐 대항전 -->
       <div class="guide-card" id="card-clash">
-        <h3>🧩 【연맹 30인 퍼즐 대항전】 (Alliance Clash / 30 vs 30)</h3>
+        <h3> 【연맹 30인 퍼즐 대항전】 (Alliance Clash / 30 vs 30)</h3>
         <p style="font-size:0.85rem; color:var(--accent-blue); margin-bottom:12px;">30인 출전 2부대 편성 수동 퍼즐 대결 (약 1일간 진행)</p>
         <ul class="guide-rule-list">
-          <li>🎮 <strong>수동 퍼즐 턴제 전투</strong>: 자동 전투가 아니며, 아레나처럼 직접 보석 퍼즐을 맞춰 콤보와 마나 스킬을 발동시키는 수동 퍼즐 대결입니다.</li>
-          <li>⚔️ <strong>공격 기회</strong>: 연맹 리그 등급에 따라 1인당 <strong>2회 또는 4회의 공격 기회</strong>가 주어집니다. (기회 100% 소진 필수!)</li>
-          <li>🛡️ <strong>수비 덱 점수 방어 전략</strong>: 고티어 수비덱이 격파당하면 상대에게 대량 점수를 헌납합니다. 따라서 <strong>1부대는 최강 철벽 방어덱 + 2부대는 저티어 미끼덱</strong>으로 구성하여 패배 시 상대에게 넘어가는 점수를 최소화하세요.</li>
+          <li> <strong>수동 퍼즐 턴제 전투</strong>: 자동 전투가 아니며, 아레나처럼 직접 보석 퍼즐을 맞춰 콤보와 마나 스킬을 발동시키는 수동 퍼즐 대결입니다.</li>
+          <li> <strong>공격 기회</strong>: 연맹 리그 등급에 따라 1인당 <strong>2회 또는 4회의 공격 기회</strong>가 주어집니다. (기회 100% 소진 필수!)</li>
+          <li> <strong>수비 덱 점수 방어 전략</strong>: 고티어 수비덱이 격파당하면 상대에게 대량 점수를 헌납합니다. 따라서 <strong>1부대는 최강 철벽 방어덱 + 2부대는 저티어 미끼덱</strong>으로 구성하여 패배 시 상대에게 넘어가는 점수를 최소화하세요.</li>
         </ul>
       </div>
 
       <!-- 3. 연맹 시련 -->
       <div class="guide-card" id="card-trial">
-        <h3>🏛️ 【연맹 시련】 (Alliance Trial) <span id="badge-active-trial" style="display:none; font-size:0.75rem; background:var(--accent-purple); color:#0f172a; padding:2px 8px; border-radius:10px; font-weight:900; margin-left:8px;">🔥 진행 중 (월~수)</span></h3>
+        <h3> 【연맹 시련】 (Alliance Trial) <span id="badge-active-trial" style="display:none; font-size:0.75rem; background:var(--accent-purple); color:#0f172a; padding:2px 8px; border-radius:10px; font-weight:900; margin-left:8px;"> 진행 중 (월~수)</span></h3>
         <p style="font-size:0.85rem; color:var(--accent-purple); margin-bottom:12px;">매주 월·화·수 3일간 진행 · 매일 3회 무료 트라이 점수 누적제</p>
         <ul class="guide-rule-list">
-          <li>🎯 <strong>월~수 매일 3회 도전 필수</strong>: 매주 월요일부터 수요일까지(3일간) 매일 3회의 무료 트라이 기회가 주어지며, 보스에게 입힌 피해량으로 점수가 지속 누적됩니다. (목~일 휴식)</li>
-          <li>🎁 <strong>3중 풍성한 보상</strong>:
-            <br>• 👤 <strong>개인 누적 점수 보상</strong>: 본인이 누적한 점수 구간별 확정 보상.
-            <br>• 👥 <strong>연맹 총 누적 점수 보상</strong>: 모든 연맹원의 점수를 합산한 연맹 단계별 상자.
-            <br>• 🏆 <strong>국가(서버) 내 연맹 랭킹 보상</strong>: 서버 내 연맹 순위에 따른 최종 결산 보상.
+          <li> <strong>월~수 매일 3회 도전 필수</strong>: 매주 월요일부터 수요일까지(3일간) 매일 3회의 무료 트라이 기회가 주어지며, 보스에게 입힌 피해량으로 점수가 지속 누적됩니다. (목~일 휴식)</li>
+          <li> <strong>3중 풍성한 보상</strong>:
+            <br>•  <strong>개인 누적 점수 보상</strong>: 본인이 누적한 점수 구간별 확정 보상.
+            <br>•  <strong>연맹 총 누적 점수 보상</strong>: 모든 연맹원의 점수를 합산한 연맹 단계별 상자.
+            <br>•  <strong>국가(서버) 내 연맹 랭킹 보상</strong>: 서버 내 연맹 순위에 따른 최종 결산 보상.
           </li>
-          <li>💡 <strong>공략 팁</strong>: 보스 속성에 맞는 카운터 영웅 덱을 편성하여 월·화·수 매일 3회 기회를 빠짐없이 모두 소진하세요!</li>
+          <li> <strong>공략 팁</strong>: 보스 속성에 맞는 카운터 영웅 덱을 편성하여 월·화·수 매일 3회 기회를 빠짐없이 모두 소진하세요!</li>
         </ul>
       </div>
 
       <!-- 4. 연맹 총동원 (쇼다운) -->
       <div class="guide-card" id="card-showdown">
-        <h3>📜 【연맹 총동원】 (Alliance Showdown / 쇼다운) <span id="badge-active-showdown" style="display:none; font-size:0.75rem; background:var(--accent-green); color:#0f172a; padding:2px 8px; border-radius:10px; font-weight:900; margin-left:8px;">🔥 현재 진행 중</span></h3>
+        <h3> 【연맹 총동원】 (Alliance Showdown / 쇼다운) <span id="badge-active-showdown" style="display:none; font-size:0.75rem; background:var(--accent-green); color:#0f172a; padding:2px 8px; border-radius:10px; font-weight:900; margin-left:8px;"> 현재 진행 중</span></h3>
         <p style="font-size:0.85rem; color:var(--accent-green); margin-bottom:12px;">1주일간 진행되는 전 연맹원 미션 달성 이벤트</p>
         <ul class="guide-rule-list">
-          <li>🎯 <strong>개인 필수 목표</strong>: 연맹원 전원 개별 1,500점 이상 달성을 권장합니다.</li>
-          <li>📋 <strong>고득점 미션 선별 수락</strong>: 본인이 즉시 완료할 수 있는 미션(다이아 소모, 채집, 가속 등) 위주로 골라 수락하고, 불가능한 저득점 미션은 삭제하여 갱신하세요.</li>
+          <li> <strong>개인 필수 목표</strong>: 연맹원 전원 개별 1,500점 이상 달성을 권장합니다.</li>
+          <li> <strong>고득점 미션 선별 수락</strong>: 본인이 즉시 완료할 수 있는 미션(다이아 소모, 채집, 가속 등) 위주로 골라 수락하고, 불가능한 저득점 미션은 삭제하여 갱신하세요.</li>
         </ul>
       </div>
-    </section>
-
-    <!-- 탭 5: 영웅 & 무장 도감 (이반 Apan 보병 반영) -->
-    <section id="tab-heroes" class="tab-content">
+        </div>
+      </details>
+      <details class="fold" id="guide-heroes">
+        <summary><span>영웅·무장 도감</span><small>선택 카드와 설계도</small></summary>
+        <div class="fold-body">
       <div class="reward-grid">
         <div class="reward-card">
-          <h3>👑 에이스 로드 (Ace Lord)</h3>
+          <h3> 에이스 로드 (Ace Lord)</h3>
           <p style="font-size:0.8rem; color:var(--accent-purple); font-weight:700; margin-bottom:8px;">【찬란한 영웅 선택 카드 3】</p>
           <ul class="hero-list">
-            <li>🌌 <strong>보이드 (Boyd)</strong> - 강력한 기병 화력 & 불속성 카운터</li>
-            <li>✨ <strong>모니카 (Monica)</strong> - 신화급 스킬 딜러 (광역 폭딜)</li>
-            <li>🌑 <strong>에르보시아 (Ervosia)</strong> - 어둠 속성 단일 저격</li>
-            <li>🌀 <strong>카오스 (Chaos)</strong> - 혼돈 제어 & 지속 디버프</li>
+            <li> <strong>보이드 (Boyd)</strong> - 강력한 기병 화력 & 불속성 카운터</li>
+            <li> <strong>모니카 (Monica)</strong> - 신화급 스킬 딜러 (광역 폭딜)</li>
+            <li> <strong>에르보시아 (Ervosia)</strong> - 어둠 속성 단일 저격</li>
+            <li> <strong>카오스 (Chaos)</strong> - 혼돈 제어 & 지속 디버프</li>
           </ul>
         </div>
 
         <div class="reward-card">
-          <h3>⚔️ 논에이스 주간 (노리스 / 이반)</h3>
+          <h3> 논에이스 주간 (노리스 / 이반)</h3>
           <p style="font-size:0.8rem; color:var(--accent-blue); font-weight:700; margin-bottom:8px;">【에이스 영웅 3】</p>
           <ul class="hero-list">
-            <li>🛡️ <strong>이반 / 아판 (Apan)</strong> - <span style="color:#fbbf24; font-weight:bold;">보병 메인 핵심 영웅!</span> 최강의 전방 방어력 & 생존 탱커</li>
-            <li>🏹 <strong>노리스 (Norris)</strong> - 궁병 특화 영웅 & 지속 독 데미지 딜러</li>
-            <li>👑 <strong>패티 (Patty)</strong> - 부대 규모 확장 & 적 분노 스킬 완벽 차단</li>
-            <li>👼 <strong>안젤리타 (Angelita)</strong> - 보병 서포터 & 아군 치유 지원</li>
+            <li> <strong>이반 / 아판 (Apan)</strong> - <span style="color:#fbbf24; font-weight:bold;">보병 메인 핵심 영웅!</span> 최강의 전방 방어력 & 생존 탱커</li>
+            <li> <strong>노리스 (Norris)</strong> - 궁병 특화 영웅 & 지속 독 데미지 딜러</li>
+            <li> <strong>패티 (Patty)</strong> - 부대 규모 확장 & 적 분노 스킬 완벽 차단</li>
+            <li> <strong>안젤리타 (Angelita)</strong> - 보병 서포터 & 아군 치유 지원</li>
           </ul>
         </div>
 
         <div class="reward-card">
-          <h3>🎯 왕자의 전쟁 (목·금·토)</h3>
+          <h3> 왕자의 전쟁 (목·금·토)</h3>
           <p style="font-size:0.8rem; color:#f43f5e; font-weight:700; margin-bottom:8px;">【별하늘 영웅 선택 카드】</p>
           <ul class="hero-list">
-            <li>🌟 <strong>벨로사 (Velosa)</strong> - 특수 지원 & 파티 버프</li>
-            <li>🌙 <strong>라일리아 (Lylia)</strong> - 별하늘 신화 딜러 (보석 소모 최강자)</li>
+            <li> <strong>벨로사 (Velosa)</strong> - 특수 지원 & 파티 버프</li>
+            <li> <strong>라일리아 (Lylia)</strong> - 별하늘 신화 딜러 (보석 소모 최강자)</li>
           </ul>
         </div>
 
         <div class="reward-card">
-          <h3>🪙 행운의 뒤집기 (수·목·금)</h3>
+          <h3> 행운의 뒤집기 (수·목·금)</h3>
           <p style="font-size:0.8rem; color:var(--accent-green); font-weight:700; margin-bottom:8px;">【행운 최종 보물상자 - 4종 택1】</p>
           <ul class="hero-list">
-            <li>🃏 <strong>전설 영웅 선택 카드 5</strong> (오로라, 에드먼드, 베슬론)</li>
-            <li>📜 <strong>여왕의 왕관 설계도</strong> (패티 전용 무장)</li>
-            <li>📜 <strong>빛의 망치 설계도</strong> (에드먼드 전용 무장)</li>
-            <li>📜 <strong>비술의 뱀 설계도</strong> (오로라 전용 무장)</li>
+            <li> <strong>전설 영웅 선택 카드 5</strong> (오로라, 에드먼드, 베슬론)</li>
+            <li> <strong>여왕의 왕관 설계도</strong> (패티 전용 무장)</li>
+            <li> <strong>빛의 망치 설계도</strong> (에드먼드 전용 무장)</li>
+            <li> <strong>비술의 뱀 설계도</strong> (오로라 전용 무장)</li>
           </ul>
           <p style="font-size:0.75rem; color:var(--text-muted); margin-top:8px;">※ 코인 1개당 2% 누적, 50개 모아 확정 1개+@ 존버 권장 (일일 무료 6개)</p>
         </div>
       </div>
-    </section>
+        </div>
+      </details>
+    </main>
   </div>
 
+  <nav class="bottom-nav" aria-label="화면 이동">
+    <a href="#home">홈</a>
+    <a href="#week">이번 주</a>
+    <a href="#events">전체 이벤트</a>
+    <a href="#guide">가이드</a>
+  </nav>
+
+  <script src="./schedule.js"></script>
   <script src="./app.js"></script>
 </body>
 </html>

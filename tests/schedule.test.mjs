@@ -1,0 +1,44 @@
+// 실제 schedule.js 를 불러 주기와 '오늘' 계산을 확인한다. 실행: node --test tests/schedule.test.mjs
+import test from "node:test";
+import assert from "node:assert/strict";
+import fs from "node:fs";
+import vm from "node:vm";
+
+const ctx = vm.createContext({});
+vm.runInContext(fs.readFileSync(new URL("../schedule.js", import.meta.url), "utf8"), ctx);
+const at = s => Date.parse(s);
+const plain = v => JSON.parse(JSON.stringify(v));
+
+test("대결은 2주, 총동원은 4주 주기이고 없는 주도 있다", () => {
+  const weeks = { "2026-12-14": ["showdown"], "2026-12-21": ["duel"], "2026-12-28": [], "2027-01-04": ["duel"], "2027-01-11": ["showdown"], "2027-01-18": ["duel"], "2027-01-25": [] };
+  for (const [day, ids] of Object.entries(weeks)) {
+    assert.deepEqual(plain(ctx.allianceEventsOf(at(`${day}T00:00:00Z`))).map(e => e.id), ids, day);
+  }
+  assert.equal(ctx.allianceEventsOf(at("2026-12-14T00:00:00Z"))[0].expected, false);
+  assert.equal(ctx.allianceEventsOf(at("2027-01-11T00:00:00Z"))[0].expected, true);
+});
+
+test("12/31(목) 저녁 KST 의 오늘 일정과 진행 중 이벤트", () => {
+  const now = at("2026-12-31T18:40:00+09:00");
+  assert.deepEqual(plain(ctx.timedEventsOf(now, 9)).map(e => new Date(e.at).toISOString()),
+    ["2026-12-31T13:00:00.000Z", "2026-12-31T13:15:00.000Z", "2026-12-31T13:20:00.000Z"]);
+  const running = plain(ctx.runningNow(now));
+  assert.deepEqual(running.map(r => r.name), ["왕자의 전쟁 2회차", "행운의 뒤집기 2일차"]);
+  assert.equal(running[0].end, at("2027-01-01T01:00:00+09:00"));
+  assert.equal(running[1].end, at("2027-01-02T09:00:00+09:00"));
+});
+
+test("09:00 KST 전 새벽에도 오늘은 화면 날짜 기준이다", () => {
+  const now = at("2027-01-01T02:00:00+09:00"); // 금요일 새벽, 서버는 아직 목요일
+  assert.equal(new Date(ctx.timedEventsOf(now, 9)[0].at).toISOString(), "2027-01-01T12:00:00.000Z");
+  assert.equal(ctx.runningNow(now)[0].name, "왕자의 전쟁 3회차");
+});
+
+test("마감 임박은 중요 표시를 먼저 고르고 끝난 것은 뺀다", () => {
+  const events = [
+    { name: "끝남", end_at: "2026-12-31T09:00+09:00", important: true },
+    { name: "보통1", end_at: "2027-01-01T09:00+09:00" }, { name: "보통2", end_at: "2027-01-01T09:00+09:00" },
+    { name: "중요", end_at: "2027-01-01T21:00+09:00", important: true }, { name: "멀다", end_at: "2027-01-09T09:00+09:00", important: true },
+  ];
+  assert.deepEqual(plain(ctx.dueSoon(events, at("2026-12-31T19:00:00+09:00"), 2)).map(x => x.ev.name), ["보통1", "중요"]);
+});
