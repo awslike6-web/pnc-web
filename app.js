@@ -9,7 +9,7 @@ const CATEGORIES = [["all", "전체"], ["week", ""], ["alliance", "연맹"], ["p
 const REGULAR_EVENTS = [
   { id: "regPrince", name: "왕자의 전쟁", category: "personal", when: "목·금·토, 8시간마다 회차 변경", summary: "진품·드래곤 결정석 등 회차별 재료로 포인트를 모읍니다.", rewards: "800,000점 이상이면 개인 랭킹 보상" },
   { id: "regGate", name: "지옥의 문", category: "alliance", when: "우리 연맹이 정한 시각 (이번 주 시간표 참고)", summary: "R4 이상이 열고, 연맹원 집결로 지옥 사신을 처치합니다. 30분 동안 열리는데 집결 한 번에 5분이 걸려 실제로는 25분 정도입니다. 참여하면 71시간 쿨타임이 있고, 연맹을 나갔다 돌아오면 다시 참여할 수 없습니다." },
-  { id: "regDefence", name: "연맹 수호전", category: "alliance", when: "우리 연맹이 정한 시각 (이번 주 시간표 참고)", summary: "Lv15 이상 연맹이 참여하고 모집관·외교관이 엽니다. 부상과 사망이 없습니다.", rewards: "처치한 몬스터 수에 따라 보상" },
+  { id: "regDefence", name: "연맹 수호전", category: "alliance", when: "우리 연맹이 정한 시각 (이번 주 시간표 참고)", summary: "Lv15 이상 연맹이 참여하고 모집관·외교관이 엽니다. 연 뒤 5분쯤 지나 몬스터가 나옵니다. 부상과 사망이 없습니다.", rewards: "처치한 몬스터 수에 따라 보상" },
 ];
 
 let tzName = localStorage.getItem("pnc_tz_name") || "KST";
@@ -81,6 +81,9 @@ function renderHome(now) {
       <span class="row-time">${fmtTime(ev.at)}</span><span class="row-main">${esc(ev.name)}</span>
       <span class="row-side">${over(ev) ? "끝" : ev.at <= now ? (ev.minutes ? `${fmtTime(endOf(ev))}까지` : "진행 중") : ev === next ? `${fmtRemain(ev.at - now)} 뒤` : ""}</span>
     </div>`).join("") || `<p class="hint">정해진 일정이 없습니다.</p>`;
+  // 토벌 집중 뒤의 연맹 일정은 그날 상황에 맞춰 움직인다
+  const hunt = list.findIndex(ev => ev.type === "hf");
+  if (hunt >= 0 && hunt < list.length - 1) $("todayList").innerHTML += `<p class="hint">토벌 집중 뒤 일정은 상황에 따라 시각이 조금 달라질 수 있습니다.</p>`;
 
   const due = dueSoon(eventData?.events, now);
   $("dueList").innerHTML = due.map(({ ev, end }) => `

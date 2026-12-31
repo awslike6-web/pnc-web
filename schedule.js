@@ -16,7 +16,7 @@ const SCHEDULE_DATA = {
       themeConsume: "영웅 업그레이드, 인연 꽃 선물, 영웅 모집 아이템 획득", 
       events: [
         { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30}
       ]
     },
@@ -26,7 +26,7 @@ const SCHEDULE_DATA = {
       themeConsume: "건물·연구 전투력 상승(가속 사용은 해당 없음), C30 이상은 별자리·영광의 비적 추가(운명의 무장: 별도 이벤트, 노리스 주간 카드 지급)", 
       events: [
         { timeUTC: "-", name: "연맹 시련 2일차 (3회 트라이)", desc: "매주 월~수 진행 · 매일 3회 도전 기회 소진 필수", type: "gate"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:15", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"},
         { timeUTC: "13:20", name: "언데드 침략 (Undead)", desc: "연맹 성채 방어 & 병력 지원", type: "defence"}
       ]
@@ -37,7 +37,7 @@ const SCHEDULE_DATA = {
       themeConsume: "자원 채집, 사파이어 채집, 체력(초록)·행동력(파란) 에너지 소비", 
       events: [
         { timeUTC: "-", name: "연맹 시련 3일차 (오늘 마감!)", desc: "월~수 연맹 시련 마지막 날 · 남은 3회 트라이 완료 필수", type: "gate"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "-", name: "22시 연맹 이벤트 없음", desc: "개인 자원 채집 및 정비 휴식", type: "rest"}
       ]
     },
@@ -46,7 +46,7 @@ const SCHEDULE_DATA = {
       themeTitle: "병사 훈련·드래곤 결정석·성석", 
       themeConsume: "병사 훈련, 드래곤 결정석, 성석(보라색 돌)", 
       events: [
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30},
         { timeUTC: "13:20", name: "언데드 침략 (Undead)", desc: "연맹 성채 방어 & 병력 지원", type: "defence"}
       ]
@@ -57,7 +57,7 @@ const SCHEDULE_DATA = {
       themeConsume: "드래곤 언어 보석(드래곤 캐슬), 영광의 인장(노란색 용 인형)", 
       events: [
         { timeUTC: "12:00", name: "파멸의 전장 (OW)", desc: "100% 안전 전장 맞대결! 약 4만 점 목표", type: "ow"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:15", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"}
       ]
     },
@@ -67,7 +67,7 @@ const SCHEDULE_DATA = {
       themeConsume: "재능(빨간 돌), 룬(초록 돌·노란 돌), 토템(파란 돌), 성석(보라색 돌)", 
       events: [
         { timeUTC: "12:00", name: "왕들의 전쟁 개시 (CoL)", desc: "T1 텐트 채우기 & 성당 무료 부활, 숲속 성채 이전", type: "ow"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10}
       ]
     },
     { 
@@ -76,7 +76,7 @@ const SCHEDULE_DATA = {
       themeConsume: "연구·건축·훈련 가속, C30 이상은 별자리·영광의 비적 추가", 
       events: [
         { timeUTC: "10:00", name: "CoL 왕좌 쟁탈 종료", desc: "19:00 KST 전쟁 종료 및 보상 결산", type: "ow"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10}
       ]
     }
   ],
@@ -87,7 +87,7 @@ const SCHEDULE_DATA = {
       themeConsume: "영웅 업그레이드, 인연 꽃 선물, 영웅 모집 아이템 획득", 
       events: [
         { timeUTC: "-", name: "연맹 시련 1일차 (3회 트라이)", desc: "매주 월~수 진행 · 보스 누적 점수 (개인/연맹/서버 보상)", type: "gate"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:15", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30}
       ]
     },
@@ -97,9 +97,9 @@ const SCHEDULE_DATA = {
       themeConsume: "가속(건물·연구·채집·훈련), 룬(초록 돌·노란 돌), 성석(보라 돌)", 
       events: [
         { timeUTC: "-", name: "연맹 시련 2일차 (3회 트라이)", desc: "매주 월~수 진행 · 매일 3회 도전 기회 소진 필수", type: "gate"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:20", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"},
-        { timeUTC: "13:45", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"}
+        { timeUTC: "13:45", name: "연맹 수호전 (Defence)", desc: "연 뒤 5분쯤 지나 몬스터 출몰", type: "defence"}
       ]
     },
     { 
@@ -108,7 +108,7 @@ const SCHEDULE_DATA = {
       themeConsume: "장비(빨간 돌), 괴담/은 보물상자 열기(금단의 보물·소장품 등 능력치 아이템을 얻으면 점수)", 
       events: [
         { timeUTC: "-", name: "연맹 시련 3일차 (오늘 마감!)", desc: "월~수 연맹 시련 마지막 날 · 남은 3회 트라이 완료 필수", type: "gate"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "-", name: "행운의 뒤집기 1일차", desc: "무료 코인 6개 챙기기 & 수요일 22시 연맹 이벤트 휴식", type: "party"}
       ]
     },
@@ -117,9 +117,9 @@ const SCHEDULE_DATA = {
       themeTitle: "드래곤&토템", 
       themeConsume: "드래곤 코인(파랑=군사 포인트, 빨강=내정 포인트, 고급 드래곤 코인), 토템(파란 돌)", 
       events: [
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:20", name: "지옥의 문 (Gate)", desc: "30분 진행. 집결 한 번에 5분이라 실제로는 25분 정도", type: "gate", minutes: 30},
-        { timeUTC: "13:45", name: "연맹 수호전 (Defence)", desc: "연맹 깃발 및 거점 방어 전투", type: "defence"}
+        { timeUTC: "13:45", name: "연맹 수호전 (Defence)", desc: "연 뒤 5분쯤 지나 몬스터 출몰", type: "defence"}
       ]
     },
     { 
@@ -128,7 +128,7 @@ const SCHEDULE_DATA = {
       themeConsume: "드래곤 언어 보석(드래곤 캐슬), 영광의 인장(노란색 용 인형)", 
       events: [
         { timeUTC: "12:00", name: "파멸의 전장 (OW)", desc: "100% 안전 전장 맞대결! 약 4만 점 목표", type: "ow"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"},
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10},
         { timeUTC: "13:15", name: "연맹 파티 (Party)", desc: "연맹 영토 모닥불 만찬 & 선물", type: "party"}
       ]
     },
@@ -138,7 +138,7 @@ const SCHEDULE_DATA = {
       themeConsume: "다이아몬드, 빙원(곡괭이, 4주에 한 번)", 
       events: [
         { timeUTC: "10:00", name: "SvS 전서버 원정 개시", desc: "24시간 쉴드 필수! 홀수 시간 다이아 파밍 (T1 공성차)", type: "ow"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10}
       ]
     },
     { 
@@ -147,7 +147,7 @@ const SCHEDULE_DATA = {
       themeConsume: "드래곤 스킬 업그레이드(드래곤 결정석), 다이아몬드, 호크룩스(혼기), 빙원(곡괭이, 4주에 한 번)", 
       events: [
         { timeUTC: "10:00", name: "SvS 전서버 원정 종료", desc: "19:00 KST 원정 종료 및 쉴드 해제 주의", type: "ow"},
-        { timeUTC: "13:00", name: "사냥 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥", type: "hf"}
+        { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10}
       ]
     }
   ]
