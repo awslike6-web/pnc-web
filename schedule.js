@@ -66,7 +66,7 @@ const SCHEDULE_DATA = {
       themeTitle: "4가지 돌", 
       themeConsume: "재능(빨간 돌), 룬(초록 돌·노란 돌), 토템(파란 돌), 성석(보라색 돌)", 
       events: [
-        { timeUTC: "12:00", name: "왕들의 전쟁 개시 (CoL)", desc: "T1 텐트 채우기 & 성당 무료 부활, 주력은 마법 숲 안·나머지는 숲 밖", type: "ow"},
+        { timeUTC: "12:00", name: "왕들의 전쟁 개시 (CoL)", desc: "T1 텐트 채우기 & 성당 무료 부활, 성채는 마법 숲 밖이 기본", type: "ow"},
         { timeUTC: "13:00", name: "토벌 집중 (H.F)", desc: "몬스터 거점 랠리 집중 사냥. 10분 정도", type: "hf", minutes: 10}
       ]
     },
