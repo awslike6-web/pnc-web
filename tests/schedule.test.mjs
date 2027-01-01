@@ -14,8 +14,8 @@ test("대결은 2주, 총동원은 4주 주기이고 없는 주도 있다", () =
   for (const [day, ids] of Object.entries(weeks)) {
     assert.deepEqual(plain(ctx.allianceEventsOf(at(`${day}T00:00:00Z`))).map(e => e.id), ids, day);
   }
-  assert.equal(ctx.allianceEventsOf(at("2026-12-14T00:00:00Z"))[0].expected, false);
-  assert.equal(ctx.allianceEventsOf(at("2027-01-11T00:00:00Z"))[0].expected, true);
+  assert.equal(ctx.allianceEventsOf(at("2026-12-14T00:00:00Z"))[0].id, "showdown");
+  assert.equal(ctx.allianceEventsOf(at("2027-01-11T00:00:00Z"))[0].name, "연맹 총동원");
 });
 
 test("12/31(목) 저녁 KST 의 오늘 일정과 진행 중 이벤트", () => {

@@ -96,7 +96,7 @@ function renderHome(now) {
 // ── 이번 주 ──
 function renderWeek(now) {
   const monday = viewedWeek, ace = isAceWeek(monday), events = allianceEventsOf(monday), next = nextAllianceWeek(monday);
-  const label = evs => evs.map(e => e.name + (e.expected ? " (예상)" : "")).join(", ");
+  const label = evs => evs.map(e => e.name).join(", ");
   const dayLabel = ms => `${new Date(ms).getUTCMonth() + 1}/${new Date(ms).getUTCDate()}`;
   $("datePicker").value = `${new Date(monday).getUTCFullYear()}-${pad2(new Date(monday).getUTCMonth() + 1)}-${pad2(new Date(monday).getUTCDate())}`;
   const today = localDay(now), isThisWeek = monday <= today * DAY && today * DAY < monday + WEEK;

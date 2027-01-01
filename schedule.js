@@ -4,9 +4,9 @@ const ANCHOR = Date.parse("2026-08-24T00:00:00Z"); // 월요일 = 논에이스 �
 const DRAGON_ANCHOR = Date.parse("2026-09-18T00:00:00Z"); // 1일차
 
 // 연맹 대결·총동원 주기 (2026-12-31 확인). 봇 pnc-bot/main.py 와 같은 값을 쓴다.
-// 총동원은 3주인지 4주인지 확정 전이라, 확인된 주가 아니면 '예상'으로 표시한다.
+// 총동원 4주는 노션 2026-08 기록과 열린 주(9/21, 12/14)로 확인. 논에이스 주간에만 열린다.
 const DUEL = { anchor: Date.parse("2026-09-14T00:00:00Z"), every: 2 };
-const SHOWDOWN = { anchor: Date.parse("2026-09-21T00:00:00Z"), every: 4, confirmed: ["2026-09-21", "2026-12-14"] };
+const SHOWDOWN = { anchor: Date.parse("2026-09-21T00:00:00Z"), every: 4 };
 
 const SCHEDULE_DATA = {
   ace: [
@@ -175,11 +175,8 @@ function isAceWeek(ms) {
 function allianceEventsOf(ms) {
   const monday = mondayOf(ms), out = [];
   const hit = c => mod(Math.round((monday - c.anchor) / WEEK), c.every) === 0;
-  if (hit(DUEL)) out.push({ id: "duel", name: "연맹 대결", expected: false });
-  if (hit(SHOWDOWN)) {
-    const key = new Date(monday).toISOString().substring(0, 10);
-    out.push({ id: "showdown", name: "연맹 총동원", expected: !SHOWDOWN.confirmed.includes(key) });
-  }
+  if (hit(DUEL)) out.push({ id: "duel", name: "연맹 대결" });
+  if (hit(SHOWDOWN)) out.push({ id: "showdown", name: "연맹 총동원" });
   return out;
 }
 
@@ -232,7 +229,7 @@ function runningNow(ms) {
     out.push({ name: `행운의 뒤집기 ${dow - 1}일차`, end: day + (5 - dow) * DAY, guide: "heroes" });
   }
   for (const ev of allianceEventsOf(ms)) {
-    out.push({ name: ev.name + (ev.expected ? " (예상)" : ""), end: mondayOf(ms) + WEEK, guide: "alliance" });
+    out.push({ name: ev.name, end: mondayOf(ms) + WEEK, guide: "alliance" });
   }
   return out;
 }
