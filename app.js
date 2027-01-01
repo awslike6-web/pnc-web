@@ -16,6 +16,7 @@ let tzName = localStorage.getItem("pnc_tz_name") || "KST";
 let tzOffset = Number(localStorage.getItem("pnc_tz_offset") ?? 9);
 let viewedWeek = mondayOf(Date.now());
 let eventData = null;
+let historyData = [];
 let category = "all";
 
 const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -177,6 +178,49 @@ function renderEvents(now) {
     </details>` : "";
   $("eventList").innerHTML = groupHtml + list.filter(ev => !groupHtml || !inGroup(ev)).map(card).join("")
     || `<p class="hint">찾는 이벤트가 없습니다.</p>`;
+  renderLongSeason(now, query);
+  renderHistory(now, query);
+}
+
+// 몇 달씩 이어지는 시즌
+function renderLongSeason(now, query) {
+  const col = colSeasonOf(now), scarlet = (eventData?.events || []).find(ev => ev.name.includes("스칼렛의 기원"));
+  const row = (href, name, note, side) => `<a class="row" href="${href}"><span class="row-main">${esc(name)}<small>${esc(note)}</small></span><span class="row-side">${side}</span></a>`;
+  const rows = [
+    col && row("#guide/war", "왕들의 전쟁: 정상 대결", `${col.round}라운드 / ${col.rounds}라운드, 이번 라운드 ${fmtDate(col.roundEnd)}까지`, `${fmtDate(col.end)}까지`),
+    scarlet && row(`#events/${esc(scarlet.id)}`, scarlet.name, scarlet.summary, scarlet.end_at ? `${fmtDate(Date.parse(scarlet.end_at))}까지` : "끝나는 날 미확인"),
+  ].filter(Boolean);
+  $("longSeason").innerHTML = rows.length && !query ? `<section class="panel"><h2>긴 시즌</h2>${rows.join("")}</section>` : "";
+}
+
+// 지난 이벤트: 이름별로 한 줄, 펼치면 열렸던 날짜와 준비물
+function renderHistory(now, query) {
+  const ymd = ms => `${local(ms).getUTCFullYear()}. ${fmtDate(ms)}`;
+  const when = r => r.start_at && r.end_at ? `${ymd(Date.parse(r.start_at))} ~ ${fmtDate(Date.parse(r.end_at))}` : r.end_at ? `${ymd(Date.parse(r.end_at))} 끝남` : `${ymd(runAt(r))} 진행 중이었음`;
+  const soon = query ? [] : lastYearSoon(historyData, now);
+  $("lastYear").innerHTML = soon.length ? `<section class="panel"><h2>작년 이맘때</h2>${soon.map(({ ev, run }) =>
+    `<div class="row"><span class="row-main">${esc(ev.name)}<small>${esc(ev.save_items?.length ? `모을 것: ${ev.save_items.join(", ")}` : ev.summary || "")}</small></span><span class="row-side">${when(run)}</span></div>`).join("")}</section>` : "";
+
+  const list = historyData.filter(ev => !query || [ev.name, ev.summary, ev.rewards].join(" ").toLowerCase().includes(query))
+    .sort((a, b) => runAt(b.runs[0]) - runAt(a.runs[0]));
+  const wasOpen = $("event-history")?.open;
+  $("historyBox").innerHTML = list.length ? `
+    <details class="fold" id="event-history" ${query || wasOpen ? "open" : ""}>
+      <summary><span>지난 이벤트</span><small>${list.length}개</small></summary>
+      <div class="fold-body">${list.map(ev => {
+        const gaps = runGaps(ev.runs);
+        return `<details class="fold"><summary><span>${esc(ev.name)}</span><small>${fmtDate(Date.parse(ev.runs[0].end_at || ev.runs[0].seen_at))}${ev.runs.length > 1 ? ` · ${ev.runs.length}번` : ""}</small></summary>
+          <div class="fold-body">
+            ${ev.runs.map(r => `<p>${when(r)}</p>`).join("")}
+            ${gaps.length ? `<p class="hint">기록된 간격: ${gaps.map(g => `${g}일`).join(", ")}</p>` : ""}
+            ${ev.summary ? `<p>${esc(ev.summary)}</p>` : ""}
+            ${ev.actions?.length ? `<p>할 일: ${ev.actions.map(esc).join(", ")}</p>` : ""}
+            ${ev.save_items?.length ? `<p>모을 것: ${ev.save_items.map(esc).join(", ")}</p>` : ""}
+            ${ev.rewards ? `<p>보상: ${esc(ev.rewards)}</p>` : ""}
+            ${ev.point_rules?.length ? `<table class="rules">${ev.point_rules.map(r => `<tr><td>${esc(r.task)}</td><td>${esc(r.points)}</td></tr>`).join("")}</table>` : ""}
+          </div></details>`;
+      }).join("")}</div>
+    </details>` : "";
 }
 
 // ── 가이드 ── (본문은 index.html, 시각과 진행 표시만 갱신)
@@ -228,6 +272,17 @@ async function loadEvents() {
   }
 }
 
+async function loadHistory() {
+  try {
+    const res = await fetch("history.json", { cache: "no-store" });
+    if (!res.ok) return;
+    historyData = ((await res.json()).events || []).filter(ev => ev.runs?.length);
+    renderEvents(Date.now());
+  } catch (e) {
+    console.warn("history.json을 읽지 못했습니다", e);
+  }
+}
+
 function showWeek(ms) {
   viewedWeek = mondayOf(ms);
   renderWeek(Date.now());
@@ -250,6 +305,7 @@ window.addEventListener("hashchange", route);
 renderTzOptions();
 route();
 loadEvents();
+loadHistory();
 // 펼쳐 둔 목록이 닫히지 않도록, 1분마다 머리글과 첫 화면만 새로 그린다
 setInterval(() => { const now = Date.now(); renderHeader(now); renderHome(now); renderGuide(now); }, 60000);
 setInterval(loadEvents, 10 * 60000);

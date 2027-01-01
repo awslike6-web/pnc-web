@@ -63,3 +63,18 @@ test("토벌 집중은 10분, 지옥의 문은 30분, 걸리는 시간을 모르
   const ends = Array.from(list, ev => vm.runInContext("endOf", ctx)(ev));
   assert.deepEqual(ends, [at("2026-12-31T22:10:00+09:00"), at("2026-12-31T22:50:00+09:00"), at("2026-12-31T23:15:00+09:00")]);
 });
+
+test("CoL 시즌은 2주씩 8라운드, 5라운드는 1/4 09:00에 끝나고 시즌 뒤에는 표시하지 않는다", () => {
+  const now = ctx.colSeasonOf(at("2027-01-02T12:00:00+09:00"));
+  assert.deepEqual([now.round, now.roundEnd, now.end], [5, at("2027-01-04T09:00:00+09:00"), at("2027-02-15T09:00:00+09:00")]);
+  assert.equal(ctx.colSeasonOf(at("2027-01-04T09:00:00+09:00")).round, 6);
+  assert.equal(ctx.colSeasonOf(at("2027-02-15T09:00:00+09:00")), null);
+});
+
+test("작년 이맘때는 계절 이벤트만, 열린 간격은 최신순", () => {
+  const run = d => ({ start_at: null, end_at: `${d}T09:00+09:00`, seen_at: null });
+  const history = [{ name: "겨울", category: "season", runs: [run("2027-01-04")] }, { name: "훈련", category: "personal", runs: [run("2027-01-04")] }];
+  assert.deepEqual(Array.from(ctx.lastYearSoon(history, at("2027-12-20T00:00:00+09:00")), x => x.ev.name), ["겨울"]);
+  assert.equal(ctx.lastYearSoon(history, at("2027-06-01T00:00:00+09:00")).length, 0);
+  assert.deepEqual(plain(ctx.runGaps([run("2027-03-01"), run("2027-02-01"), run("2027-01-04")])), [28, 28]);
+});

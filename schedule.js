@@ -234,6 +234,34 @@ function runningNow(ms) {
   return out;
 }
 
+// 왕들의 전쟁: 정상 대결. 8라운드 시즌이고 한 라운드는 2주(첫 주 토요일이 전투). 5라운드가 2027-01-04 09:00 KST에 끝나는 게임 화면으로 계산
+const COL_SEASON = { start: Date.parse("2026-10-26T00:00:00Z"), rounds: 8 };
+
+// 지금 시즌의 라운드. 시즌이 끝나면 다음 시즌 날짜를 모르므로 null
+function colSeasonOf(ms) {
+  const round = Math.floor((ms - COL_SEASON.start) / (2 * WEEK)) + 1;
+  if (round < 1 || round > COL_SEASON.rounds) return null;
+  return { round, rounds: COL_SEASON.rounds, roundEnd: COL_SEASON.start + round * 2 * WEEK, end: COL_SEASON.start + COL_SEASON.rounds * 2 * WEEK };
+}
+
+// ── 지난 이벤트 기록 (history.json) ──
+// 열린 때: 시작을 알면 시작, 모르면 끝난 때, 둘 다 모르면 처음 본 때
+const runAt = run => Date.parse(run.start_at || run.end_at || run.seen_at);
+
+// 작년 이맘때(앞뒤로 1주 전 ~ 한 달 뒤) 열렸던 계절·기념일 이벤트
+function lastYearSoon(history, ms) {
+  return (history || []).filter(ev => ev.category === "season").flatMap(ev => {
+    const run = ev.runs.find(r => { const gap = runAt(r) + 365 * DAY - ms; return gap > -WEEK && gap < 30 * DAY; });
+    return run ? [{ ev, run }] : [];
+  });
+}
+
+// 열린 때 사이의 간격(일), 최신순
+function runGaps(runs) {
+  const list = runs.map(runAt).sort((a, b) => b - a);
+  return list.slice(1).map((v, i) => Math.round((list[i] - v) / DAY));
+}
+
 function dragonDay(ms) {
   return mod(Math.floor((ms - DRAGON_ANCHOR) / DAY), 3) + 1;
 }
