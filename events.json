@@ -1,5 +1,5 @@
 {
-  "updated_at": "2027-01-01T23:44+09:00",
+  "updated_at": "2027-01-01T23:51+09:00",
   "events": [
     {
       "name": "연맹 전쟁 신청",
@@ -84,6 +84,42 @@
       "shots": 1
     },
     {
+      "name": "소피아의 시련",
+      "category": "personal",
+      "start_at": "2027-01-02T09:00+09:00",
+      "end_at": "2027-01-03T09:00+09:00",
+      "time_basis": "게임 이벤트 일정 달력(1/1 캡처)의 날짜. 시각은 하루가 바뀌는 09:00으로 계산",
+      "summary": "이틀마다 하루씩 열림 (다음 1/4)",
+      "actions": [],
+      "save_items": [],
+      "point_rules": [],
+      "rewards": "",
+      "confidence": "medium",
+      "needs_check": "",
+      "id": "ead369f7de",
+      "first_seen_at": "2027-01-01T23:51+09:00",
+      "last_seen_at": "2027-01-01T23:51+09:00",
+      "shots": 1
+    },
+    {
+      "name": "원소 봉인",
+      "category": "personal",
+      "start_at": "2027-01-01T09:00+09:00",
+      "end_at": "2027-01-03T09:00+09:00",
+      "time_basis": "게임 이벤트 일정 달력(1/1 캡처)의 날짜. 시각은 하루가 바뀌는 09:00으로 계산",
+      "summary": "하루씩 이어서 열림 (1/1, 1/2 시작)",
+      "actions": [],
+      "save_items": [],
+      "point_rules": [],
+      "rewards": "",
+      "confidence": "medium",
+      "needs_check": "",
+      "id": "9ba161c552",
+      "first_seen_at": "2027-01-01T23:51+09:00",
+      "last_seen_at": "2027-01-01T23:51+09:00",
+      "shots": 1
+    },
+    {
       "name": "파멸 전장",
       "category": "alliance",
       "start_at": null,
@@ -138,6 +174,42 @@
       "shots": 1
     },
     {
+      "name": "보루 쟁탈",
+      "category": "alliance",
+      "start_at": "2026-12-30T09:00+09:00",
+      "end_at": "2027-01-04T09:00+09:00",
+      "time_basis": "게임 이벤트 일정 달력(1/1 캡처)의 날짜. 시각은 하루가 바뀌는 09:00으로 계산",
+      "summary": "연맹원 10~30명이 신청하는 연맹 대전. 자세한 규칙은 가이드",
+      "actions": [],
+      "save_items": [],
+      "point_rules": [],
+      "rewards": "",
+      "confidence": "medium",
+      "needs_check": "",
+      "id": "4ea15eab02",
+      "first_seen_at": "2027-01-01T23:51+09:00",
+      "last_seen_at": "2027-01-01T23:51+09:00",
+      "shots": 1
+    },
+    {
+      "name": "선제 공격",
+      "category": "personal",
+      "start_at": "2027-01-02T09:00+09:00",
+      "end_at": "2027-01-04T09:00+09:00",
+      "time_basis": "게임 이벤트 일정 달력(1/1 캡처)의 날짜. 시각은 하루가 바뀌는 09:00으로 계산",
+      "summary": "달력에서 이름과 날짜만 확인",
+      "actions": [],
+      "save_items": [],
+      "point_rules": [],
+      "rewards": "",
+      "confidence": "medium",
+      "needs_check": "무엇으로 점수를 얻는지",
+      "id": "87879deed1",
+      "first_seen_at": "2027-01-01T23:51+09:00",
+      "last_seen_at": "2027-01-01T23:51+09:00",
+      "shots": 1
+    },
+    {
       "name": "축제 스킨",
       "category": "season",
       "start_at": null,
@@ -174,6 +246,24 @@
       "shots": 1
     },
     {
+      "name": "소피아의 시련",
+      "category": "personal",
+      "start_at": "2027-01-04T09:00+09:00",
+      "end_at": "2027-01-05T09:00+09:00",
+      "time_basis": "게임 이벤트 일정 달력(1/1 캡처)의 날짜. 시각은 하루가 바뀌는 09:00으로 계산",
+      "summary": "이틀마다 하루씩 열림",
+      "actions": [],
+      "save_items": [],
+      "point_rules": [],
+      "rewards": "",
+      "confidence": "medium",
+      "needs_check": "",
+      "id": "86b7502912",
+      "first_seen_at": "2027-01-01T23:51+09:00",
+      "last_seen_at": "2027-01-01T23:51+09:00",
+      "shots": 1
+    },
+    {
       "name": "파멸 전장 리그: 스칼렛의 기원",
       "category": "alliance",
       "start_at": "2027-01-02T06:00+09:00",
@@ -189,6 +279,24 @@
       "id": "da8577171a",
       "first_seen_at": "2026-12-31T18:35+09:00",
       "last_seen_at": "2026-12-31T18:35+09:00",
+      "shots": 1
+    },
+    {
+      "name": "화염의 전장",
+      "category": "other",
+      "start_at": "2027-01-02T09:00+09:00",
+      "end_at": null,
+      "time_basis": "게임 이벤트 일정 달력(1/1 캡처)의 날짜. 시각은 하루가 바뀌는 09:00으로 계산",
+      "summary": "달력에서 이름과 시작 날짜만 확인. 1/5 이후까지 이어짐",
+      "actions": [],
+      "save_items": [],
+      "point_rules": [],
+      "rewards": "",
+      "confidence": "medium",
+      "needs_check": "끝나는 날과 내용",
+      "id": "936e924dcf",
+      "first_seen_at": "2027-01-01T23:51+09:00",
+      "last_seen_at": "2027-01-01T23:51+09:00",
       "shots": 1
     }
   ]
