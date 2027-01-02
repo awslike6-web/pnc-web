@@ -155,8 +155,8 @@ const SCHEDULE_DATA = {
 
 // 주간 영웅 이벤트. members 는 그 주에 돌아가며 열리는 게임 이벤트 이름(게임 표기와 같게). 새로 확인되면 여기에 더한다.
 const WEEK_GROUPS = {
-  ace: { id: "groupAce", name: "에이스 이벤트", heroes: "에르보시아·카오스·모니카·보이드", members: [] },
-  nonAce: { id: "groupNonAce", name: "논에이스 이벤트", heroes: "노리스·이반·패티·안젤리타", members: ["드래곤&토템"] },
+  ace: { id: "groupAce", name: "에이스 이벤트", heroes: "보이드·모니카·에르보시아·카오스·리오라", members: [] },
+  nonAce: { id: "groupNonAce", name: "논에이스 이벤트", heroes: "노리스·이반·패티·안젤리타·셀리우스", members: ["드래곤&토템"] },
 };
 
 const mod = (n, m) => ((n % m) + m) % m;
