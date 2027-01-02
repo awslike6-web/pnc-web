@@ -296,7 +296,24 @@
         </div>
       </details>
     </main>
+    <button type="button" class="feedback-btn" data-feedback="">이 화면에 수정 제안</button>
   </div>
+
+  <dialog id="feedbackDialog" class="feedback" aria-labelledby="feedbackTitle">
+    <form id="feedbackForm">
+      <h2 id="feedbackTitle">수정 제안</h2>
+      <p id="feedbackTarget"></p>
+      <input type="hidden" name="target">
+      <label>고칠 내용<textarea name="message" rows="5" minlength="2" maxlength="1000" required placeholder="틀린 부분과 맞는 내용을 적어 주세요"></textarea></label>
+      <label>닉네임 (선택)<input type="text" name="nickname" maxlength="30" autocomplete="off"></label>
+      <p class="hint">운영진의 디스코드로 전달되며, 확인한 뒤 반영합니다. 게임 화면 사진은 디스코드에 올려 주세요.</p>
+      <p id="feedbackStatus" role="status"></p>
+      <div class="feedback-actions">
+        <button type="button" id="feedbackClose">닫기</button>
+        <button type="submit" id="feedbackSend">보내기</button>
+      </div>
+    </form>
+  </dialog>
 
   <nav class="bottom-nav" aria-label="화면 이동">
     <a href="#home">홈</a>
@@ -307,5 +324,6 @@
 
   <script src="./schedule.js"></script>
   <script src="./app.js"></script>
+  <script src="./feedback.js"></script>
 </body>
 </html>

@@ -160,6 +160,7 @@ function renderEvents(now) {
           ${rules ? `<table class="rules">${rules}</table>` : ""}
           ${ev.needs_check ? `<p class="is-urgent">확인 필요: ${esc(ev.needs_check)}</p>` : ""}
           ${ev.time_basis ? `<p class="hint">시각 근거: ${esc(ev.time_basis)}</p>` : ""}
+          <button type="button" class="feedback-btn" data-feedback="이벤트 > ${esc(ev.name)}">수정 제안</button>
         </div>
       </details>`;
   };

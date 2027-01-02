@@ -239,3 +239,18 @@ small { display: block; font-size: 0.78rem; font-weight: 400; color: var(--text-
 /* 에이스·논에이스 이벤트 묶음 */
 .fold.is-group { border-color: var(--accent-blue); }
 .fold .fold { background: var(--bg-card); margin: 0; }
+
+/* 수정 제안 */
+.feedback-btn { display: block; width: fit-content; min-height: 40px; margin: 10px 0 0 auto; padding: 0 14px; font: inherit; font-size: 0.82rem; color: var(--text-muted); background: none; border: 1px solid var(--border-color); border-radius: 20px; cursor: pointer; }
+.feedback { width: min(440px, calc(100vw - 32px)); margin: auto; padding: 20px; color: var(--text-main); background: var(--bg-secondary); border: 1px solid var(--border-color); border-radius: 14px; }
+.feedback::backdrop { background: rgba(0, 0, 0, 0.6); }
+.feedback form { display: grid; gap: 12px; }
+.feedback h2 { font-size: 1.1rem; }
+.feedback label { display: grid; gap: 6px; font-size: 0.86rem; color: var(--text-muted); }
+.feedback textarea, .feedback input { width: 100%; min-height: 44px; padding: 10px 12px; font: inherit; font-size: 16px; color: var(--text-main); background: var(--bg-primary); border: 1px solid var(--border-color); border-radius: 10px; resize: vertical; }
+#feedbackTarget { color: var(--accent-gold); font-weight: 700; overflow-wrap: anywhere; }
+#feedbackStatus { min-height: 1.5em; font-size: 0.9rem; }
+.feedback-actions { display: flex; justify-content: flex-end; gap: 8px; }
+.feedback-actions button { min-height: 44px; padding: 0 18px; font: inherit; color: var(--text-main); background: var(--bg-card); border: 0; border-radius: 10px; cursor: pointer; }
+.feedback-actions #feedbackSend { color: #0f172a; font-weight: 700; background: var(--accent-gold); }
+.feedback-actions button:disabled { opacity: 0.5; cursor: default; }
