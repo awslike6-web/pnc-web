@@ -1,28 +1,6 @@
 {
-  "updated_at": "2027-01-02T06:06+09:00",
+  "updated_at": "2027-01-02T11:59+09:00",
   "events": [
-    {
-      "name": "연맹 전쟁 신청",
-      "category": "alliance",
-      "start_at": null,
-      "end_at": "2027-01-01T21:00+09:00",
-      "time_basis": "남은 시간 1일 02:26:14 (12/31 18:35쯤 캡처로 추정해 계산)",
-      "summary": "준비 → 매칭 → 시합 → 보상 수령 4단계",
-      "actions": [
-        "출전 연맹원 10~30명 선택",
-        "방어 진형 2개 설정"
-      ],
-      "save_items": [],
-      "point_rules": [],
-      "rewards": "",
-      "confidence": "medium",
-      "needs_check": "",
-      "id": "5a76524676",
-      "first_seen_at": "2026-12-31T18:35+09:00",
-      "last_seen_at": "2026-12-31T18:35+09:00",
-      "shots": 1,
-      "important": true
-    },
     {
       "name": "시련 모집",
       "category": "season",
